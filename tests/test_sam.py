@@ -57,6 +57,12 @@ class FakeResp:
         return self._p
 
 
+@pytest.fixture(autouse=True)
+def no_extra_pages(monkeypatch):
+    """The project's EXTRA_NAME_PAGES (County of Orange) is not part of these fixtures."""
+    monkeypatch.setattr(sam, "EXTRA_NAME_PAGES", [])
+
+
 @pytest.fixture
 def sandbox(tmp_path, monkeypatch):
     monkeypatch.setattr(sam, "RAW_DIR", tmp_path / "raw")
@@ -187,3 +193,33 @@ def test_http_error_stops_and_is_not_cached(sandbox, monkeypatch):
     monkeypatch.setattr(requests, "get", lambda *a, **k: FakeResp({"error": "limit"}, 429))
     assert sam.fetch(cw_frame(3), max_requests=10, key_header=False, run_date="2026-11-24") == 1
     assert sam.cached_responses() == {}
+
+
+def test_added_uei_reuses_answered_batches(sandbox, monkeypatch):
+    """T2.1b: a UEI added to the crosswalk gets its own batch; answered batches are kept."""
+    import requests
+
+    log = []
+    cw = cw_frame(12)
+    reg = {f"UEI{i:09d}" for i in range(12)} | {"NEWUEI000001"}
+    monkeypatch.setattr(requests, "get", fake_sam(reg, log=log))
+    sam.fetch(cw, max_requests=10, key_header=False, run_date="2026-11-24")
+    first = len(log)
+    cw2 = cw.copy()
+    cw2.loc[cw2["harbor_id"] == "H-x", "uei"] = "NEWUEI000001"  # inserted mid-table
+    cache = sam.cached_responses()
+    plan = sam.full_plan(cw2, cache)
+    todo = [r for r in plan if r["key"] not in cache]
+    assert [r["kind"] for r in todo] == ["uei"] and todo[0]["ueis"] == ["NEWUEI000001"]
+    sam.fetch(cw2, max_requests=10, key_header=False, run_date="2026-11-25")
+    assert len(log) == first + 1
+    meta = next((sandbox / "raw" / "2026-11-25").glob("*.meta.json"))
+    assert json.loads(meta.read_text())["key_in"] == "api_key query parameter"
+
+
+def test_extra_name_pages_planned(monkeypatch):
+    monkeypatch.setattr(sam, "EXTRA_NAME_PAGES", [("County of Orange", "CA", range(3))])
+    plan = sam.build_plan(cw_frame(2))
+    pages = [r["params"]["page"] for r in plan if r.get("name") == "County of Orange"]
+    assert pages == ["0", "1", "2"]
+    assert len({r["key"] for r in plan}) == len(plan)

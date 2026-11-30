@@ -33,3 +33,7 @@ Coverage: every owner with more than one facility that matters for awards, plus 
 - Facilities "from general knowledge" (terminal names, airports, secondary marinas) were not checked on owner pages. They are listed so reviewers recognise them. A wrong name here cannot move dollars into a harbor, because every such row is `none`.
 - Port of Astoria Pier 2 hosts seafood processors (inventory context). Under the site rule it is `none` because the inventory names the basins. Flag Pier 2 awards for the user if any appear.
 - The Charleston Shipyard is assumed to be part of the Charleston Marina Complex (`OR-charleston`). Confirm before assigning an award.
+
+## T2.1b additions (2026-11-29)
+
+Six rows for the five tribal harbors added in T2.1b; `owner_uei` is blank until their UEIs are resolved. One row puts the Port of Tulalip's fishermen's docks at Blaine Harbor under **WA-blaine** (site rule), although the crosswalk links the Tulalip Tribes only to WA-add-tulalip. A Tulalip award for work at Blaine would therefore match WA-add-tulalip by ID, and the reviewer should reassign it to WA-blaine through `award_harbor_overrides.csv`.

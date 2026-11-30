@@ -78,7 +78,7 @@ It has **81 rows**: 66 owner, 8 operator, 5 parent_government, 2 tenant_operator
 
 | Column | Meaning |
 |---|---|
-| `harbor_id` | `port_id` from the port inventory, or a T2.1 addition ID `<ST>-add-<slug>` (rule in `harbor_additions_notes.md`) |
+| `harbor_id` | `port_id` from the port inventory, or an addition ID `<ST>-add-<slug>` (T2.1/T2.1b; rule in `harbor_additions_notes.md`). Every `harbor_id` is in `harbor_universe.csv` and vice versa (checked by `harborfund.reference.universe check`) |
 | `harbor_name` | `port_name` from the port inventory, unchanged (for additions: `port_name` in `harbor_additions.csv`) |
 | `state` | USPS code |
 | `county_fips` | 5-digit county GEOID of the harbor's inventory county. All values are in `coastal_counties.csv`, and the county names match the inventory (checked by script, 2026-11-18) |
@@ -160,6 +160,25 @@ T2.1 additions (searched 2026-11-23 with recipient keyword search, recipient aut
 
 Harbors with no owner UEI after T2.1: **9 of 63** (CA-dana-point plus the eight district harbors above other than Shelter Cove, whose owner is the Humboldt Bay district).
 
+### T2.1b resolution (2026-11-29)
+
+SAM.gov name lookups (run by the user, 2026-11-24 to 11-29) gave one candidate for six districts and 10 of 82 records for County of Orange. Each pick was checked against the owner's or an agency's published address and the SAM entity type, shown to the user, and approved before it was written (Corrections log). A name hit alone set nothing.
+
+| harbor_id | UEI written | Confidence | Check |
+|---|---|---|---|
+| CA-pillar-point | GHDGG36YDFM1 | high | 504 Avenue Alhambra, El Granada = district transparency page; U.S. Local Government |
+| CA-port-san-luis | PJP1DVFMLEM7 | high | 3950 Avila Beach Dr = district site; Port Authority; registered 2026-04-30 |
+| OR-florence | UYNWCTLHHM49 | high | 100 Harbor St = port contact page and Oregon Blue Book; Port Authority |
+| CA-moss-landing | D3XHBCB5N5E6 | high | 7881 Sandholdt Rd = Monterey County and State Lands pages; SAM type "U.S. State Government" (likely a self-entry error) |
+| CA-noyo-harbor | KFQ4JZBJTC75 | medium | 19101 S Harbor Dr = CA DBW listing; SAM type "Other Not For Profit Organization" (unexplained) |
+| WA-chinook | NGANKD2WT1J6 | medium | 743 Water St = WPPA directory; port website unreachable |
+| CA-dana-point | NSL7YHK1TQP8 | medium | County-wide COUNTY OF ORANGE registration (Santa Ana), not a harbor or OC Parks registration; the County owns the harbor. Pages 2–9 of the name query are queued (`EXTRA_NAME_PAGES`) to look for a department registration |
+
+**Still without an owner UEI (7 of 68):**
+- CA-oceanside: the Oceanside Small Craft Harbor District returned 0 SAM hits. It is a dependent district governed by the City Council (SD LAFCO 2024), and the City of Oceanside row (`parent_government`, Q7GAM2JK79C1, active) stays the matching fallback. A variant ("Oceanside Harbor District") is queued.
+- WA-nahcotta: Port of Peninsula returned 0 SAM hits. Variants ("Peninsula Port of", "Port District of Peninsula") are queued.
+- The five tribal harbors added in T2.1b (WA-add-tulalip, -lummi, -suquamish, -port-gamble, -squaxin-arcadia): no UEI looked up in USAspending this session. SAM name lookups (two name forms each, one for Squaxin) are queued for the user's next run.
+
 ## Minutes per harbor
 
 ### T2.1 (38 inventory harbors + 5 additions)
@@ -181,11 +200,13 @@ Harbors with no owner UEI after T2.1: **9 of 63** (CA-dana-point plus the eight 
 
 ## Open items
 
-- **SAM.gov:** run `harborfund.ingest.sam` on the Mac (20 requests: 7 UEI batches, 13 name lookups, plus up to 2 expired re-checks). With a 10-requests-per-day key this takes 2–3 days. County of Orange, CA is among the name lookups. Name hits go to `data/processed/sam/sam_name_candidates.csv` for a hand decision, recorded here.
+- **SAM.gov follow-up run (T2.1b, user):** 21 requests are pending, about 3 days at 10/day (quota resets 00:00 UTC). They are 1 UEI batch for the 7 UEIs written in T2.1b, 12 name lookups (Oceanside and Peninsula variants, the 5 tribes) and 8 County of Orange pages (last). Name hits are candidates for hand review in the next task that touches the crosswalk.
+- **SAM run of 2026-11-24/29 (verified in T2.1b):** `apply` reproduces this table exactly from the raw responses, and all 67 rows with a UEI match an independent parse of them. Two UEIs are `none_found` even with the `registrationStatus=E` re-check: Port of Port Angeles' second UEI GF62KEMC76M3 (no address in USAspending either) and City of Oakland's WZN1MD35H235 (the CA-add-oakland parent row; its second UEI F1MFYMVMF2N7 is inactive). Inactive owners: City of Trinidad (YWQTYF661H18, expired 2023-03-11) and City of Depoe Bay (WMKGYA583HK1, expired 2022-11-04). CA-huntington-harbour's "private marina lessees" row is the only original row still `not_checked`: it has no UEI and no name to search.
 - Port of Newport: T1.1 has an EDA Public Works award under K5ZVUGL5VE53, but the profile's all-years total shows only the PIDP amount. Not resolved.
 - Ownership for the port-district harbors (Crescent City, San Diego, Newport, Charleston, Westport) rests on the inventory names and recipient profiles. No separate ownership page was opened for them.
-- **T2.1 ownership not confirmed on an owner page:** Redondo Beach, Newport Beach, Vallejo, Berkeley, Monterey, Point Arena, Moss Landing (district name only), Oceanside (the Small Craft Harbor District is believed to hold the harbor), Blaine (Port of Bellingham, from the inventory name). Recorded in `unverified_fields`.
-- **Coordinates for the 5 added harbors** are blank in `harbor_additions.csv` (no primary-source point opened). Fill before T2.6.
+- **T2.1 ownership checks: done in T2.1b.** Redondo Beach, Newport Beach, Vallejo, Berkeley, Monterey, Point Arena, Blaine, Moss Landing and Oceanside were confirmed on owner or government pages, and `entity_role` (and Oceanside's `entity_name`) was removed from `unverified_fields` (Corrections log). Newport Beach: the City is trustee of most Newport Harbor tidelands, but some are administered by the County of Orange.
+- **Coordinates:** now in `harbor_universe.csv`. Swinomish and the five T2.1b tribal harbors are still blank (no primary-source point found).
+- **Quinault Tribal Enterprises / RPMM LLC** (a Westport marina and moorage business, 2014): inside WA-westport. A `tenant_operator` row is for T2.2 to consider if it has harbor awards.
 
 ## Corrections log
 
@@ -194,3 +215,28 @@ Harbors with no owner UEI after T2.1: **9 of 63** (CA-dana-point plus the eight 
 | 2026-11-23 | CA-los-angeles-long-beach / City of Long Beach Harbor Department (DBSHZ2LVFAE6) | `match_confidence` | high | medium | T1.3 truth set rows 40–41: this UEI also carries City of Long Beach flood-control and CARES Act loan-fund awards |
 | 2026-11-23 | same row | `notes` | (T1.2 text) | T1.2 text + "CORRECTION (T2.1, 2026-11-23): …" sentence on the City's non-port awards | T1.3 handoff, open issues |
 | 2026-11-23 | all 29 T1.2 rows | new columns `sam_status`, `sam_checked_date`, `sam_source` | (none) | `not_checked`, blank, blank | T2.1 kickoff (column addition, not a value change) |
+| 2026-11-29 | CA-pillar-point / San Mateo County Harbor District | `uei` | (blank) | GHDGG36YDFM1 | SAM name candidate data/raw/sam/2026-11-25/req_429c278370a83eaa.json; https://smharbor.com/transparency.html |
+| 2026-11-29 | same row | `match_confidence`; `sam_status` | low; name_candidates_review | high; active | address and entity-type check (T2.1b handoff) |
+| 2026-11-29 | CA-port-san-luis / Port San Luis Harbor District | `uei` | (blank) | PJP1DVFMLEM7 | SAM name candidate data/raw/sam/2026-11-25/req_2eb4e442a1aa8778.json; https://portsanluis.com/2259/Pay-My-Bill |
+| 2026-11-29 | same row | `match_confidence`; `sam_status` | low; name_candidates_review | high; active | address and entity-type check (T2.1b handoff) |
+| 2026-11-29 | OR-florence / Port of Siuslaw | `uei` | (blank) | UYNWCTLHHM49 | SAM name candidate data/raw/sam/2026-11-25/req_a9b37b0b58347537.json; https://portofsiuslaw.com/contact-us ; https://sos.oregon.gov/blue-book/government/Pages/other-ports.aspx |
+| 2026-11-29 | same row | `match_confidence`; `sam_status` | medium; name_candidates_review | high; active | address and entity-type check (T2.1b handoff) |
+| 2026-11-29 | CA-moss-landing / Moss Landing Harbor District | `uei` | (blank) | D3XHBCB5N5E6 | SAM name candidate data/raw/sam/2026-11-25/req_5607ede0496d1550.json; https://countyofmonterey.gov/government/departments-a-h/elections/candidates/harbor ; https://www.slc.ca.gov/granted-public-trust-lands/grantees/moss-landing-harbor-district/ |
+| 2026-11-29 | same row | `match_confidence`; `sam_status` | low; name_candidates_review | high; active | address and entity-type check (T2.1b handoff) |
+| 2026-11-29 | CA-noyo-harbor / Noyo Harbor District | `uei` | (blank) | KFQ4JZBJTC75 | SAM name candidate data/raw/sam/2026-11-25/req_8c879e2061368744.json; https://dbw.parks.ca.gov/BoatingFacilities/f/41 |
+| 2026-11-29 | same row | `match_confidence`; `sam_status` | low; name_candidates_review | medium; active | address and entity-type check (T2.1b handoff) |
+| 2026-11-29 | WA-chinook / Port of Chinook | `uei` | (blank) | NGANKD2WT1J6 | SAM name candidate data/raw/sam/2026-11-25/req_d4828f663a3d88a5.json; https://www.washingtonports.org/business-directory/page/2/ |
+| 2026-11-29 | same row | `match_confidence`; `sam_status` | low; name_candidates_review | medium; active | address and entity-type check (T2.1b handoff) |
+| 2026-11-29 | CA-dana-point / County of Orange (OC Community Resources / Dana Point Harbor) | `uei` | (blank) | NSL7YHK1TQP8 | SAM name candidate data/raw/sam/2026-11-24/req_4b114c294a9d5c16.json; https://bos5.ocgov.com/sites/bos5.egovoc.com/files/2023-04/TownHallPresentation.pdf |
+| 2026-11-29 | same row | `match_confidence`; `sam_status` | low; name_candidates_review | medium; active | address and entity-type check (T2.1b handoff) |
+| 2026-11-29 | CA-redondo-beach / City of Redondo Beach | `unverified_fields` | entity_role | (blank) | https://www.slc.ca.gov/Meeting_Summaries/2004_Documents/10-06-04/Items/100604C20.pdf ; https://Redondo.org/departments/waterfront_and_economic_development/harbor/ |
+| 2026-11-29 | CA-newport-beach / City of Newport Beach | `unverified_fields` | entity_role | (blank) | https://newportbeachca.gov/government/departments/harbor/resources/harbor-charges/commercial-tidelands-permits-and-leases/faqs ; https://ecms.newportbeachca.gov/Web/0/doc/2377644/Page1.aspx |
+| 2026-11-29 | CA-vallejo / City of Vallejo | `unverified_fields` | uei;entity_role | uei | https://www.cityofvallejo.net//Userfiles/DBFiles/server_16925367/202108/17971973/city_of_vallejo_marina_newsletter_may_2020.pdf |
+| 2026-11-29 | CA-berkeley / City of Berkeley | `unverified_fields` | entity_role | (blank) | https://berkeleyca.gov/your-government/about-us/departments/parks-recreation-waterfront ; https://berkeleyca.gov/sites/default/files/documents/2021-05-14%20Draft%20Infrastructure%20Assessment%20-%20Hargreaves%20Jones.pdf |
+| 2026-11-29 | CA-monterey / City of Monterey | `unverified_fields` | uei;entity_role | uei | https://www.monterey.org/city_facilities/harbor___marina/visitors/fishermans_wharf_and_wharf_ii.php ; https://www.codepublishing.com/CA/Monterey/html/Monterey17.html |
+| 2026-11-29 | CA-point-arena / City of Point Arena | `unverified_fields` | entity_role | (blank) | https://pointarena.ca.gov/government/departments/harbor-pier ; https://pointarena.ca.gov/?p=5063 |
+| 2026-11-29 | WA-blaine / Port of Bellingham | `unverified_fields` | entity_role | (blank) | https://apps.ecology.wa.gov/gsp/Sitepage.aspx?csid=2205 ; https://portofbellingham.com/310/Harbor-Expansions |
+| 2026-11-29 | CA-moss-landing / Moss Landing Harbor District | `unverified_fields` | legacy_duns;entity_role | legacy_duns | https://www.slc.ca.gov/granted-public-trust-lands/grantees/moss-landing-harbor-district/ |
+| 2026-11-29 | CA-oceanside / Oceanside Small Craft Harbor District | `unverified_fields` | entity_name;entity_role;uei;legacy_duns | uei;legacy_duns | https://www.sdlafco.org/home/showpublisheddocument/8502/638774606402300000 ; https://oceanside3.prod-as.govaccess.org/home/showpublisheddocument/4040/637953037247530000 |
+| 2026-11-29 | CA-oceanside / City of Oceanside | `unverified_fields` | entity_role | (blank) | https://www.sdlafco.org/home/showpublisheddocument/8502/638774606402300000 |
+| 2026-11-29 | 5 new rows: WA-add-tulalip, WA-add-lummi, WA-add-suquamish, WA-add-port-gamble, WA-add-squaxin-arcadia (owner, tribal_government) | (row) | (none) | added, UEI blank, `sam_status` not_checked | harbor_additions.csv (T2.1b tribal screen, user-approved 2026-11-29) |
