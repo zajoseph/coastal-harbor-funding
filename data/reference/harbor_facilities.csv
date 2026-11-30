@@ -69,3 +69,9 @@ Port of Olympia,FNSGJ46UJ4P3,Swantown Marina and Boatworks,marina,WA-add-olympia
 Port of Olympia,FNSGJ46UJ4P3,Olympia Regional Airport,airport,none,,
 Swinomish Indian Tribal Community (Swinomish Port Authority),M4EWJ7AWAD17,Commercial Float Dock (Moorage Way) and PIDP boat ramp / commercial pier / mooring float,dock,WA-add-swinomish,https://nill.narf.org/codes/swinomishcode/18_9.pdf,
 Coquille Indian Tribe,QHFSNL1N8NM5,Ko'Kwel Wharf (North Bend),wharf,OR-add-kokwel-wharf,https://repository.library.noaa.gov/view/noaa/66670/noaa_66670_DS1.pdf,
+Tulalip Tribes of Washington (Port of Tulalip),,"Tulalip Marina (7411 Tulalip Bay Dr): slips, loading dock, cranes, launch",marina,WA-add-tulalip,https://tulaliptribes-nsn.gov/NaturalCulturalResources/Marina,Added T2.1b.
+Tulalip Tribes of Washington (Port of Tulalip),,Fishermen's dock facilities at Blaine Harbor maintained by the Port of Tulalip,dock,WA-blaine,https://ecode360.com/49464686,"Site rule: a facility inside Blaine Harbor counts for WA-blaine (owner Port of Bellingham). Tribal code names Lopez Island and Ace Westers docks too; not located, not listed."
+Lummi Nation (Lummi Indian Business Council),,Fisherman's Cove Marina dock (Gooseberry Point),dock,WA-add-lummi,https://cob.org/wp-content/uploads/opportunity-zone-presentation-ln.pdf,Added T2.1b. The Whatcom County ferry dock beside it is not a Lummi facility.
+Suquamish Indian Tribe of the Port Madison Reservation,,Suquamish community dock (526 ft) and float,dock,WA-add-suquamish,https://suquamish.nsn.us/home/about-us/suquamish-today/,Added T2.1b.
+Port Gamble S'Klallam Tribe,,Point Julia north and south boat ramps,launch,WA-add-port-gamble,https://pgst.nsn.us/wp-content/uploads/2022/09/AUGUST_2022_syecem.pdf,Added T2.1b.
+Squaxin Island Tribe,,Arcadia Point boat ramp,launch,WA-add-squaxin-arcadia,https://squaxinisland.org/wp/wp-content/uploads/2023/08/Resolution-87-46.pdf,Added T2.1b.

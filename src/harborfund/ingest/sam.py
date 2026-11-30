@@ -33,6 +33,23 @@ be spread over several days. Each saved response gets a row in ``data/manifest.c
 the key removed). The API key goes in the ``api_key`` query parameter, as in the documented
 examples; ``--key-header`` sends it as an ``x-api-key`` header instead.
 
+What the first run showed (T2.1b, checked against the raw responses of 2026-11-24/25/29):
+
+- **Lapsed registrations are returned without ``registrationStatus``.** The UEI batches
+  returned 9 records with ``registrationStatus`` "Inactive" (expiration dates in the past,
+  e.g. City of Depoe Bay 2022-11-04). The response values are "Active"/"Inactive", not
+  A/E. The ``registrationStatus=E`` re-check of the two UEIs still missing returned 0 records;
+  those stay ``none_found`` (likely never registered, i.e. "ID assigned" only).
+- **Key in the query parameter works:** every request with the default ``api_key`` parameter
+  returned HTTP 200. Whether the header works was not tested. ``fetch`` now records which was
+  used in each ``.meta.json`` (``key_in``).
+- **Literal ``[`` and ``~`` work:** batches returned exactly the UEIs asked for.
+- **Daily quota resets at 00:00 UTC** (16:00 Pacific): an 11th request on the same UTC day
+  got HTTP 429 "Message throttled out" with ``nextAccessTime`` the next 00:00 UTC.
+- Name queries return one page of 10; County of Orange had 82 records (``EXTRA_NAME_PAGES``).
+- UEIs added after a run are batched on their own; answered batches are reused
+  (``build_plan(cache=...)``).
+
 History: SAM's entity record is the **current** registration only (``registrationDate``,
 ``activationDate``, ``registrationExpirationDate``, ``lastUpdateDate``). It does not list past
 registration periods. For a registration history (H1), the SAM.gov monthly public extracts
@@ -77,7 +94,40 @@ NAME_OVERRIDES: dict[tuple[str, str], list[str]] = {
         "County of Orange"
     ],
     ("CA-huntington-harbour", "Private marina lessees (multiple)"): [],  # not searchable
+    # T2.1b: 0 hits on the plain name; SAM legal names often invert ("PORT TOWNSEND PORT OF").
+    ("WA-nahcotta", "Port of Peninsula"): [
+        "Port of Peninsula",
+        "Peninsula Port of",
+        "Port District of Peninsula",
+    ],
+    ("CA-oceanside", "Oceanside Small Craft Harbor District"): [
+        "Oceanside Small Craft Harbor District",
+        "Oceanside Harbor District",
+    ],
+    # Tribal harbors added in T2.1b: the governments' legal names vary.
+    ("WA-add-tulalip", "Tulalip Tribes of Washington"): [
+        "Tulalip Tribes of Washington",
+        "Tulalip Tribes",
+    ],
+    ("WA-add-lummi", "Lummi Nation (Lummi Indian Business Council)"): [
+        "Lummi Nation",
+        "Lummi Indian Business Council",
+    ],
+    ("WA-add-suquamish", "Suquamish Indian Tribe of the Port Madison Reservation"): [
+        "Suquamish Indian Tribe of the Port Madison Reservation",
+        "Suquamish Tribe",
+    ],
+    ("WA-add-port-gamble", "Port Gamble S'Klallam Tribe"): [
+        "Port Gamble S'Klallam Tribe",
+        "Port Gamble Band of S'Klallam Indians",
+    ],
 }
+
+# Name queries asked page by page whatever the crosswalk says, as (name, state, pages), for
+# queries with more than one page (totalRecords > 10). County of Orange returned 82 records
+# on 2026-11-24; only page 0 was fetched then (its cached answer is reused). Asked for whatever the crosswalk says, so a department registration for Dana
+# Point Harbor (OC Parks / OC Community Resources) can be looked for by hand (T2.1b).
+EXTRA_NAME_PAGES: list[tuple[str, str, range]] = [("County of Orange", "CA", range(9))]
 
 
 # --------------------------------------------------------------------------- plan
@@ -130,15 +180,28 @@ def uei_request(ueis: list[str], status: str | None = None) -> dict:
     return {"kind": "uei" if not status else f"uei_status_{status}", "params": p, "ueis": ueis}
 
 
-def name_request(name: str, state: str) -> dict:
+def name_request(name: str, state: str, page: int = 0) -> dict:
     p = {
         "legalBusinessName": name,
         "physicalAddressProvinceOrStateCode": state,
         "includeSections": SECTIONS,
-        "page": "0",
+        "page": str(page),
         "size": str(BATCH),
     }
     return {"kind": "name", "params": p, "name": name, "state": state}
+
+
+def answered_uei_requests(cache: dict[str, Path] | None, kind: str) -> list[dict]:
+    """UEI-batch requests already answered (from the saved .meta.json), oldest first."""
+    out = []
+    for key, path in sorted((cache or {}).items(), key=lambda kv: str(kv[1])):
+        meta = json.loads(path.with_suffix(".meta.json").read_text())
+        if meta.get("kind") != kind:
+            continue
+        params = meta["request"]
+        ueis = split_ids(params["ueiSAM"].strip("[]").replace("~", ";"))
+        out.append({"kind": kind, "params": params, "ueis": ueis, "key": key})
+    return out
 
 
 def chunks(xs: list, n: int) -> list[list]:
@@ -150,15 +213,44 @@ def request_key(params: dict) -> str:
     return hashlib.sha256(s.encode()).hexdigest()[:16]
 
 
-def build_plan(cw: pd.DataFrame, missing_after_step1: list[str] | None = None) -> list[dict]:
-    """Requests in order: UEI batches, expired re-checks (if known), name lookups."""
-    plan = [uei_request(c) for c in chunks(crosswalk_ueis(cw), BATCH)]
+def build_plan(
+    cw: pd.DataFrame,
+    missing_after_step1: list[str] | None = None,
+    cache: dict[str, Path] | None = None,
+) -> list[dict]:
+    """Requests in order: UEI batches, expired re-checks (if known), name lookups.
+
+    With ``cache``, UEI batches and expired re-checks already answered are kept as they were
+    asked, and only UEIs no answered batch covers are batched anew. Without this, adding a UEI
+    to the crosswalk would reshuffle every batch and force all of them to be fetched again
+    (T2.1b fix).
+    """
+    ueis = crosswalk_ueis(cw)
+    done = [r for r in answered_uei_requests(cache, "uei") if set(r["ueis"]) & set(ueis)]
+    covered = {u for r in done for u in r["ueis"]}
+    plan = done + [uei_request(c) for c in chunks([u for u in ueis if u not in covered], BATCH)]
     if missing_after_step1:
-        plan += [uei_request(c, "E") for c in chunks(missing_after_step1, BATCH)]
+        done_e = [
+            r
+            for r in answered_uei_requests(cache, "uei_status_E")
+            if set(r["ueis"]) & set(missing_after_step1)
+        ]
+        covered_e = {u for r in done_e for u in r["ueis"]}
+        plan += done_e + [
+            uei_request(c, "E")
+            for c in chunks([u for u in missing_after_step1 if u not in covered_e], BATCH)
+        ]
     plan += [name_request(n["name"], n["state"]) for n in name_lookups(cw)]
+    plan += [name_request(n, st, pg) for n, st, pages in EXTRA_NAME_PAGES for pg in pages]
     for r in plan:
-        r["key"] = request_key(r["params"])
-    return plan
+        r.setdefault("key", request_key(r["params"]))
+    seen: set[str] = set()
+    return [r for r in plan if not (r["key"] in seen or seen.add(r["key"]))]
+
+
+def full_plan(cw: pd.DataFrame, cache: dict[str, Path]) -> list[dict]:
+    """The plan including expired re-checks, once the UEI batches are all answered."""
+    return build_plan(cw, missing_ueis(build_plan(cw, cache=cache), cache), cache)
 
 
 # --------------------------------------------------------------------------- cache
@@ -192,16 +284,18 @@ def returned_ueis(payload: dict) -> set[str]:
 
 
 def missing_ueis(plan: list[dict], cache: dict[str, Path]) -> list[str] | None:
-    """UEIs not returned by the step-1 batches; None until every batch is answered."""
+    """UEIs not returned by the answered step-1 batches; None until any batch is answered.
+
+    Unanswered batches are skipped (T2.1b): a UEI added later must not hold back the expired
+    re-check for UEIs whose batch has been answered.
+    """
     asked, got = [], set()
     for r in plan:
-        if r["kind"] != "uei":
+        if r["kind"] != "uei" or r["key"] not in cache:
             continue
-        if r["key"] not in cache:
-            return None
         asked += r["ueis"]
         got |= returned_ueis(json.loads(cache[r["key"]].read_text()))
-    return [u for u in asked if u not in got]
+    return [u for u in asked if u not in got] if asked else None
 
 
 # --------------------------------------------------------------------------- fetch
@@ -219,7 +313,7 @@ def fetch(
     used = 0
     for _ in range(2):  # second pass adds expired re-checks once step 1 is complete
         cache = cached_responses()
-        plan = build_plan(cw, missing_ueis(build_plan(cw), cache))
+        plan = full_plan(cw, cache)
         todo = [r for r in plan if r["key"] not in cache]
         for r in todo:
             if used >= max_requests:
@@ -251,6 +345,7 @@ def fetch(
                 "url": url,
                 "retrieved_utc": retrieved,
                 "request": r["params"],
+                "key_in": "x-api-key header" if key_header else "api_key query parameter",
             }
             body_path.with_suffix(".meta.json").write_text(json.dumps(meta, indent=1))
             n = None
@@ -374,7 +469,7 @@ def uei_status(
 def process(cw: pd.DataFrame, out_dir: Path | None = None, raw_dir: Path | None = None) -> dict:
     out_dir = out_dir or OUT_DIR
     cache = cached_responses(raw_dir)
-    plan = build_plan(cw, missing_ueis(build_plan(cw), cache) or [])
+    plan = full_plan(cw, cache)
     ent, names, queries = [], [], []
     for r in plan:
         p = cache.get(r["key"])
@@ -405,7 +500,11 @@ def process(cw: pd.DataFrame, out_dir: Path | None = None, raw_dir: Path | None 
                 ent.append(row)
     ents = pd.DataFrame(ent)
     if len(ents):  # prefer the step-1 answer for a UEI over the expired re-check
-        ents = ents.sort_values("query_kind").drop_duplicates("uei", keep="first")
+        ents = (
+            ents.sort_values(["query_kind", "uei"], kind="stable")
+            .drop_duplicates("uei", keep="first")
+            .reset_index(drop=True)
+        )
     status = uei_status(cw, plan, cache, ents)
     out_dir.mkdir(parents=True, exist_ok=True)
     ents.to_csv(out_dir / "sam_entities.csv", index=False)
@@ -531,7 +630,7 @@ def main(argv: list[str] | None = None) -> None:
     cw = pd.read_csv(CROSSWALK_PATH, dtype=str, keep_default_na=False)
     if args.cmd == "plan":
         cache = cached_responses()
-        plan = build_plan(cw, missing_ueis(build_plan(cw), cache))
+        plan = full_plan(cw, cache)
         for r in plan:
             print(
                 ("done " if r["key"] in cache else "todo ")
