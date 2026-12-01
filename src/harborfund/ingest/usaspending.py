@@ -119,6 +119,28 @@ RLF_RE = r"revolving loan|\brlf\b"
 ALN_RE = r"\d{2}\.\d{3}"
 STATE_GOV_RE = r"state government|^a$|^a,|,a,|,a$"
 
+# T2.2 fix: award-level business type "A / STATE GOVERNMENT" is set by the awarding
+# agency and is wrong for most port districts and cities (MARAD codes them all "A").
+# A recipient counts as a state government only if it is type A AND its name reads
+# like a state agency AND not like a local government, port, tribe or university.
+STATE_AGENCY_NAME_RE = (
+    r"\bstate of\b|\bstate\b.*\b(department|dept|office|agency|board|commission)\b|"
+    r"\b(department|dept|office|agency|board|commission|division|military)\b"
+)
+LOCAL_NAME_RE = (
+    r"\b(port|ports|city|county|district|town|village|borough|tribe|tribal|nation|"
+    r"university|college|authority|alliance|harbor)\b"
+)
+
+
+def state_gov_flag(name: pd.Series, business_type_state: pd.Series) -> pd.Series:
+    return (
+        business_type_state
+        & text_flag(name, STATE_AGENCY_NAME_RE)
+        & ~text_flag(name, LOCAL_NAME_RE)
+    )
+
+
 DROP_COL_RE = re.compile(r"highly_compensated_officer", re.IGNORECASE)
 
 
@@ -580,6 +602,29 @@ def classify(
         out["program_basis"] = "fon:" + fam
         other = fam.isin(["DOT BUILD", "DOT INFRA", "other"]) | amhp
         out.loc[other, "program_id"] = "other_20823"
+        # T2.2: early PIDP rounds often carry the FR NOFO number or the award ID
+        # itself as the FON (or none). The MARAD award ID identifies the round:
+        # 693JF7204xxxx = FY2019 round (announced 2020-02-14), 693JF7214xxxx = FY2020
+        # round (2020-10-15); checked against MARAD's award lists. DTMA1G10xxx are
+        # MARAD-administered TIGER I (ARRA) grants. 693JF72xR = Marine Highway NOFOs.
+        f_up = fain.str.upper().str.replace(r"[^A-Z0-9]", "", regex=True)
+        loose = fam.isin(["other", "blank"]) & ~amhp
+        rnd = f_up.str.extract(r"^693JF72([01])4")[0]
+        early = loose & rnd.notna()
+        out.loc[early, "program_id"] = "pidp"
+        out.loc[early, "program_basis"] = (
+            "fain:PIDP FY20"
+            + (19 + rnd.astype(float)).astype("Int64").astype(str).str[-2:]
+            + " round"
+        )
+        pidp_text = loose & ~early & text_flag(text, r"\bpidp\b|port infrastructure development")
+        out.loc[pidp_text, ["program_id", "program_basis"]] = ["pidp", "text:PIDP"]
+        tiger1 = f_up.str.startswith("DTMA1G10")
+        out.loc[tiger1, ["program_id", "program_basis"]] = ["raise_build_tiger", "fain:TIGER I"]
+        mh = loose & fon.str.upper().str.replace(r"[^A-Z0-9]", "", regex=True).str.match(
+            r"^693JF72\dR"
+        )
+        out.loc[mh & ~pidp_text, "program_basis"] = "fon:Marine Highway NOFO (assumed)"
         out.loc[amhp, "program_basis"] = "text:AMHP"
         out.loc[cpf, ["program_id", "program_basis"]] = ["pidp_cpf", "text:CPF"]
         out["earmark_candidate_year"] = fy >= cpf_start
@@ -763,9 +808,12 @@ def process_prime(
     out[amount_name] = amount
     out["has_uei"] = col(df, "recipient_uei") != ""
     out["has_duns"] = col(df, "recipient_duns") != ""
-    out["recipient_is_state_gov"] = text_flag(
+    out["recipient_business_type_state"] = text_flag(
         col(df, "business_types_description"), r"state government"
     ) | text_flag(col(df, "business_types_code"), STATE_GOV_RE)
+    out["recipient_is_state_gov"] = state_gov_flag(
+        col(df, "recipient_name"), out["recipient_business_type_state"]
+    )
     state_level = aln in set(cfg["geography"].get("state_level_primes", []))
     out["state_level_prime"] = state_level
     res = pd.concat([out, g, c, df], axis=1)

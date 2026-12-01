@@ -182,6 +182,7 @@ def test_process_end_to_end(tmp_path, monkeypatch, cfg):
                 "award_base_action_date_fiscal_year": "2021",
                 "total_obligated_amount": "1000000",
                 "recipient_uei": "UEI1",
+                "recipient_name": "CALIFORNIA GOVERNOR'S OFFICE OF EMERGENCY SERVICES",
                 "recipient_state_code": "CA",
                 "prime_award_summary_recipient_state_fips_code": "06",
                 "prime_award_summary_recipient_county_fips_code": "067",
@@ -296,3 +297,43 @@ def test_classify_default_program_from_config(inv):
         df, "20.934", pd.Series([2020]), pd.Series(["x"]), inv, dl={"program_id": "infra"}
     )
     assert c["program_id"].tolist() == ["infra"]
+
+
+def test_classify_20823_award_id_rounds(inv):
+    """Early PIDP rounds identified by MARAD award ID when the FON is loose (T2.2)."""
+    fain = pd.Series(["693JF72040022", "693JF72140018", "DTMA1G10007", "693JF72150003"])
+    fon = pd.Series(["693JF72040022", "", "", "693JF72150003"])
+    text = pd.Series(["berth", "terminal 5", "green trade corridor", "ballast water"])
+    df = pd.DataFrame(index=fain.index)
+    c = us.classify(df, "20.823", pd.Series([2021] * 4), text, inv, fain=fain, fon=fon)
+    assert c["program_id"].tolist() == ["pidp", "pidp", "raise_build_tiger", "other_20823"]
+    assert c["program_basis"].tolist()[:2] == ["fain:PIDP FY2019 round", "fain:PIDP FY2020 round"]
+
+
+def test_state_gov_flag():
+    names = pd.Series(
+        [
+            "PORT OF BELLINGHAM",
+            "CITY OF LONG BEACH",
+            "PORT DEPARTMENT OF THE CITY OF OAKLAND",
+            "OREGON MILITARY DEPARTMENT",
+            "CALIFORNIA GOVERNOR'S OFFICE OF EMERGENCY SERVICES",
+            "WASHINGTON STATE RECREATION AND CONSERVATION OFFICE",
+            "OREGON STATE MARINE BOARD",
+            "WASHINGTON STATE UNIVERSITY",
+            "DEPARTMENT OF TRANSPORTATION CALIFORNIA",
+        ]
+    )
+    typ = pd.Series([True] * len(names))
+    assert us.state_gov_flag(names, typ).tolist() == [
+        False,
+        False,
+        False,
+        True,
+        True,
+        True,
+        True,
+        False,
+        True,
+    ]
+    assert not us.state_gov_flag(names[3:4], pd.Series([False], index=[3])).any()
