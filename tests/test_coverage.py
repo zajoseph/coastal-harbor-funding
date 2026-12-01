@@ -1,0 +1,105 @@
+"""Offline tests for harborfund.link.coverage (synthetic tables)."""
+
+import pandas as pd
+
+from harborfund.link import coverage as cv
+
+
+def _cw():
+    rows = [
+        # harbor-specific district
+        ("H1", "WA", "53009", "Port A", "owner", "port_district", "UEIA"),
+        # county-wide owner UEI
+        ("H2", "CA", "06059", "County B", "owner", "county", "UEIB"),
+        # tenant operator
+        ("H1", "WA", "53009", "Tenant T", "tenant_operator", "private", "UEIT"),
+        # override: harbor dept UEI that is really city-wide
+        ("H3", "CA", "06037", "LB Harbor", "owner", "city_department", "DBSHZ2LVFAE6"),
+    ]
+    cols = ["harbor_id", "state", "county_fips", "entity_name", "entity_role", "entity_type", "uei"]
+    cw = pd.DataFrame(rows, columns=cols)
+    cw["legacy_duns"] = ""
+    cw["match_confidence"] = "high"
+    cw["notes"] = ""
+    return cw
+
+
+def _uni():
+    return pd.DataFrame(
+        {
+            "harbor_id": ["H1", "H2", "H3", "H4"],
+            "county_fips": ["53009", "06059", "06037", "53009"],
+            "state": ["WA", "CA", "CA", "WA"],
+            "core": [True, True, True, False],
+        }
+    )
+
+
+def _award(aid, uei, county, kw, src="prime", prime=None, amt=1.0, fy=2020):
+    return {
+        "award_id": aid,
+        "award_source": src,
+        "program_id": "pidp",
+        "fy": fy,
+        "amount_nominal": amt,
+        "recipient_name": "x",
+        "uei": uei,
+        "duns": pd.NA,
+        "recipient_state": "",
+        "recipient_county": county,
+        "pop_state": "",
+        "pop_county": "",
+        "pop_city": "",
+        "description": "",
+        "harbor_kw_flag": kw,
+        "earmark_candidate_year": False,
+        "geo_match_basis": "",
+        "prime_award_id": prime,
+    }
+
+
+def test_uei_scope():
+    s = cv.uei_scope(_cw()).tolist()
+    assert s == ["harbor_specific", "government_wide", "harbor_specific", "government_wide"]
+
+
+def test_candidate_kinds_and_measures():
+    aw = pd.DataFrame(
+        [
+            _award("a1", "UEIA", "53009", True),  # entity_pass + strict
+            _award("a2", "UEIA", "41001", False),  # entity_fail
+            _award("a3", "UEIB", "06059", True),  # govwide (county-wide owner UEI)
+            _award("a4", None, "53009", True),  # kw_only -> H1 and H4
+            _award("a5", "UEIT", "53009", False),  # tenant entity_pass, not strict
+            _award("s1", "UEIA", "53009", True, src="subaward", prime="a1"),  # pass-through
+        ]
+    )
+    p = cv.candidate_pairs(aw, _cw(), _uni())
+    got = sorted(zip(p["award_id"], p["harbor_id"], p["kind"]))
+    assert got == [
+        ("a1", "H1", "entity_pass"),
+        ("a2", "H1", "entity_fail"),
+        ("a3", "H2", "govwide"),
+        ("a4", "H1", "kw_only"),
+        ("a4", "H4", "kw_only"),
+        ("a5", "H1", "entity_pass"),
+    ]
+    assert p.loc[p["award_id"] == "a1", "strict"].item()
+    assert not p.loc[p["award_id"] == "a5", "strict"].item()
+    ht = cv.harbor_table(p, _uni())
+    h1 = ht.set_index("harbor_id").loc["H1"]
+    assert h1["broad_n"] == 4 and h1["strict_n"] == 1
+    sh = cv.share_with_candidate(ht).set_index("core")
+    assert abs(sh.loc[True, "broad"] - 2 / 3) < 1e-9  # H1, H2 of H1-H3
+    assert sh.loc[True, "strict"] == 1 / 3
+
+
+def test_period():
+    assert cv.period(pd.Series([2010, 2021, 2022, 2024, 2025, 2026])).tolist() == [
+        "pre-IIJA",
+        "pre-IIJA",
+        "IIJA",
+        "IIJA",
+        "rollback",
+        "rollback",
+    ]
