@@ -19,7 +19,14 @@ than one harbor):
 Coverage measures (T2.2 kickoff):
 
 - **broad**: any candidate of any kind;
-- **strict**: ``entity_pass`` **and** the harbor keyword flag (T1.3: 75% precision).
+- **strict**: ``entity_pass`` **and** the harbor keyword flag (T1.3: 75% precision);
+- **strict (government-wide)**: ``govwide`` (government-wide or parent ID, location agrees)
+  **and** the harbor keyword flag: Gate 1's rule for when parent matches enter review
+  (PM review point, 2026-12-01).
+
+Strict can only count harbors whose owner/operator/tenant has a harbor-specific UEI, so
+shares are reported over that group and over all core harbors; zeros are broken down by
+UEI scope (``harbor_uei_groups``).
 
 Subawards: exact duplicate FFATA reports are dropped; a pass-through subaward is
 dropped when its prime is a candidate for the same harbor (settled 2026-11-22).
@@ -43,7 +50,11 @@ from harborfund.link import crosswalk_match as cm
 UNIVERSE_PATH = config.REFERENCE_DIR / "harbor_universe.csv"
 USASPENDING_DIR = config.PROCESSED_DIR / "usaspending_competitive"
 SUBAPP_PATH = config.PROCESSED_DIR / "bric_pacific_subapplicants.csv"
+AGENCY_DIR = config.PROCESSED_DIR / "agency_lists"
 OUT_DIR = config.PROCESSED_DIR / "coverage_check"
+LA_LB = {"CA-los-angeles-long-beach"}
+# Programs whose USAspending rows are replaced by an agency list (settled 2026-11-17).
+AGENCY_LIST_PROGRAMS = {"fws_big"}
 
 ALL_ROLES = {"owner", "operator", "parent_government", "tenant_operator"}
 # crosswalk_match gains a version with tenant_operator rows (T2.1 handoff item).
@@ -67,7 +78,13 @@ UEI_SCOPE_OVERRIDES = {
 }
 
 # Programs: competitive inventory rows; Sea Grant pulled but out of totals; PSGP robustness.
-EXCLUDED_FROM_TOTALS = {"sea_grant"}
+EXCLUDED_FROM_TOTALS = {
+    "sea_grant",
+    # Not inventory programs: other OCM competitions under 11.473; BUILD/AMHP/Marine
+    # Highway/other NOFOs under 20.823 (kept in candidate_pairs as evidence).
+    "other_11473",
+    "other_20823",
+}
 ROBUSTNESS_ONLY = {"fema_psgp"}
 
 PERIODS = [("pre-IIJA", 0, 2021), ("IIJA", 2022, 2024), ("rollback", 2025, 2026)]
@@ -267,7 +284,9 @@ def candidate_pairs(awards: pd.DataFrame, cw: pd.DataFrame, universe: pd.DataFra
     pt = (out["award_source"] == "subaward") & in_prime
     out["passthrough_dropped"] = pt
     out = out[~out["passthrough_dropped"]].copy()
-    out["strict"] = (out["kind"] == "entity_pass") & out["harbor_kw_flag"]
+    kwf = out["harbor_kw_flag"].astype(bool)
+    out["strict"] = (out["kind"] == "entity_pass") & kwf
+    out["strict_govwide"] = (out["kind"] == "govwide") & kwf
     out["period"] = period(out["fy"].astype("Int64"))
     return out
 
@@ -285,8 +304,18 @@ def harbor_table(
     )
     wide.columns = [f"{k}_{'n' if a == 'size' else 'usd'}" for a, k in wide.columns]
     st = p[p["strict"]].groupby(keys).agg(strict_n=("award_id", "size"), strict_usd=("usd", "sum"))
+    sg = (
+        p[p["strict_govwide"]]
+        .groupby(keys)
+        .agg(strict_govwide_n=("award_id", "size"), strict_govwide_usd=("usd", "sum"))
+        if "strict_govwide" in p
+        else pd.DataFrame()
+    )
     br = p.groupby(keys).agg(broad_n=("award_id", "nunique"), broad_usd=("usd", "sum"))
-    t = wide.join(br, how="outer").join(st, how="outer").fillna(0).reset_index()
+    t = wide.join(br, how="outer").join(st, how="outer")
+    if len(sg.columns):
+        t = t.join(sg, how="outer")
+    t = t.fillna(0).reset_index()
     base = (
         universe[["harbor_id", "core", "state", "owner_type"]]
         if "owner_type" in universe
@@ -300,14 +329,145 @@ def harbor_table(
 def share_with_candidate(ht: pd.DataFrame, by: list[str] | None = None) -> pd.DataFrame:
     """Share of harbors with >=1 broad / strict candidate, core and added separately."""
     by = by or []
-    g = ht.assign(any_broad=ht["broad_n"] > 0, any_strict=ht.get("strict_n", 0) > 0)
+    g = ht.assign(
+        any_broad=ht["broad_n"] > 0,
+        any_strict=ht.get("strict_n", 0) > 0,
+        any_strict_govwide=ht.get("strict_govwide_n", 0) > 0,
+    )
     return (
         g.groupby(["core", *by])
         .agg(
             harbors=("harbor_id", "nunique"),
             broad=("any_broad", "mean"),
             strict=("any_strict", "mean"),
+            strict_govwide=("any_strict_govwide", "mean"),
         )
+        .reset_index()
+    )
+
+
+def harbor_uei_groups(cw: pd.DataFrame, universe: pd.DataFrame) -> pd.DataFrame:
+    """Per harbor: UEI scope group and owner type (for strict denominators and zeros).
+
+    ``uei_group``: 'harbor_specific' if any owner/operator/tenant_operator row has a
+    harbor-specific UEI; else 'government_wide_only' if it has a government-wide or
+    parent UEI; else 'no_uei'.
+    """
+    x = cw.assign(uei_scope=uei_scope(cw))
+    x = x[x["uei"].fillna("") != ""]
+    hs = set(
+        x.loc[
+            (x["uei_scope"] == "harbor_specific")
+            & x["entity_role"].isin(["owner", "operator", "tenant_operator"]),
+            "harbor_id",
+        ]
+    )
+    gw = set(x.loc[x["uei_scope"] != "harbor_specific", "harbor_id"])
+    owner = (
+        cw[cw["entity_role"] == "owner"]
+        .groupby("harbor_id")["entity_type"]
+        .agg(lambda s: ";".join(sorted(set(s))))
+    )
+    u = universe[["harbor_id", "core", "state"]].copy()
+    u["uei_group"] = "no_uei"
+    u.loc[u["harbor_id"].isin(gw), "uei_group"] = "government_wide_only"
+    u.loc[u["harbor_id"].isin(hs), "uei_group"] = "harbor_specific"
+    u["owner_type"] = u["harbor_id"].map(owner).fillna("(no owner row)")
+    return u
+
+
+def strict_by_group(ht: pd.DataFrame, groups: pd.DataFrame) -> pd.DataFrame:
+    """Core harbors: share with >=1 strict / strict_govwide / broad candidate, over all
+    core harbors and over core harbors with a harbor-specific UEI."""
+    h = ht.drop(columns=[c for c in ("state", "owner_type") if c in ht]).merge(
+        groups.drop(columns=["core"]), on="harbor_id", how="left"
+    )
+    h = h[h["core"]]
+    out = []
+    for label, sub in (
+        ("all core", h),
+        ("core with harbor-specific UEI", h[h["uei_group"] == "harbor_specific"]),
+    ):
+        out.append(
+            {
+                "denominator": label,
+                "harbors": len(sub),
+                "broad": float((sub["broad_n"] > 0).mean()) if len(sub) else 0.0,
+                "strict": float((sub.get("strict_n", 0) > 0).mean()) if len(sub) else 0.0,
+                "strict_govwide": float((sub.get("strict_govwide_n", 0) > 0).mean())
+                if len(sub)
+                else 0.0,
+            }
+        )
+    return pd.DataFrame(out)
+
+
+def zeros_table(ht: pd.DataFrame, groups: pd.DataFrame, measure: str = "broad") -> pd.DataFrame:
+    """Core harbors with no candidate under ``measure``, by UEI scope, owner type, state."""
+    h = ht.drop(columns=[c for c in ("state", "owner_type") if c in ht]).merge(
+        groups.drop(columns=["core"]), on="harbor_id", how="left"
+    )
+    h = h[h["core"]].copy()
+    h["zero"] = h[f"{measure}_n"] == 0
+    return (
+        h.groupby(["uei_group", "owner_type", "state"])
+        .agg(harbors=("harbor_id", "size"), zero=("zero", "sum"))
+        .reset_index()
+    )
+
+
+def concentration(ht: pd.DataFrame, measure: str = "broad", top: int = 5) -> pd.DataFrame:
+    """Share of core nominal dollars at the top-``top`` harbors, with and without LA/LB."""
+    h = ht[ht["core"]]
+    col = f"{measure}_usd"
+    out = []
+    for label, sub in (("with LA/LB", h), ("without LA/LB", h[~h["harbor_id"].isin(LA_LB)])):
+        tot = sub[col].clip(lower=0).sum()
+        topv = sub[col].clip(lower=0).nlargest(top)
+        out.append(
+            {
+                "set": label,
+                "measure": measure,
+                "total_usd": float(tot),
+                f"top{top}_usd": float(topv.sum()),
+                f"top{top}_share": float(topv.sum() / tot) if tot else 0.0,
+                f"top{top}_harbors": ";".join(sub.loc[topv.index, "harbor_id"].tolist()),
+            }
+        )
+    return pd.DataFrame(out)
+
+
+def load_adjacency(path: Path | None = None) -> set[tuple[str, str]] | None:
+    """Census county adjacency pairs, or None if the file isn't present."""
+    if path is None:
+        files = sorted((config.RAW_DIR / "census").glob("*/county_adjacency*.txt"))
+        if not files:
+            return None
+        path = files[-1]
+    a = pd.read_csv(path, sep="|", dtype=str, encoding="latin-1")
+    a.columns = [c.strip().lower().replace(" ", "_") for c in a.columns]
+    c1 = next(c for c in a.columns if c.startswith("county_geoid"))
+    c2 = next(c for c in a.columns if c.startswith("neighbor_geoid"))
+    return {(x, y) for x, y in zip(a[c1], a[c2]) if x != y}
+
+
+def county_line_count(pairs: pd.DataFrame, universe: pd.DataFrame, adj) -> pd.DataFrame:
+    """entity_fail candidates whose award county borders the harbor county (only reason)."""
+    if adj is None:
+        return pd.DataFrame([{"note": "county adjacency file not present; count pending"}])
+    hc = dict(zip(universe["harbor_id"], universe["county_fips"]))
+    f = pairs[pairs["kind"] == "entity_fail"].copy()
+
+    def adjacent_only(r):
+        cs = cm._county_set(r["recipient_county"]) | cm._county_set(r["pop_county"])
+        h = hc.get(r["harbor_id"])
+        return bool(cs) and h not in cs and any((h, c) in adj for c in cs)
+
+    f["adjacent_county"] = [adjacent_only(r) for _, r in f.iterrows()]
+    return (
+        f.merge(universe[["harbor_id", "core"]], on="harbor_id", how="left")
+        .groupby(["core"])
+        .agg(entity_fail=("award_id", "size"), adjacent_only=("adjacent_county", "sum"))
         .reset_index()
     )
 
@@ -333,6 +493,15 @@ def run(out_dir: Path | None = None) -> dict:
     aw = aw[
         ~aw["program_id"].isin(["bric", "pdm_competitive", "pdm_cpf", "pdm_other", "other_97047"])
     ]
+    # FWS BIG: facility-located agency list replaces the 15.622 state primes/subawards.
+    big_path = AGENCY_DIR / "fws_big_awards.csv"
+    if big_path.exists():
+        big = pd.read_csv(big_path, dtype=str, low_memory=False)
+        big["fy"] = pd.to_numeric(big["fy"], errors="coerce").astype("Int64")
+        big["amount_nominal"] = pd.to_numeric(big["amount_nominal"], errors="coerce")
+        big["harbor_kw_flag"] = cm._bool(big["harbor_kw_flag"])
+        aw = aw[~aw["program_id"].isin(AGENCY_LIST_PROGRAMS)]
+        aw = pd.concat([aw, big[[c for c in big.columns if c in aw.columns]]], ignore_index=True)
     if SUBAPP_PATH.exists():
         sa = pd.read_csv(SUBAPP_PATH, dtype=str, low_memory=False)
         counties = set(uni["county_fips"])
@@ -343,11 +512,24 @@ def run(out_dir: Path | None = None) -> dict:
     main = pairs[~pairs["program_id"].isin(EXCLUDED_FROM_TOTALS | ROBUSTNESS_ONLY)]
     ht = harbor_table(main, uni)
     ht.to_csv(out_dir / "harbor_coverage.csv", index=False)
+    groups = harbor_uei_groups(cw, uni)
+    groups.to_csv(out_dir / "harbor_uei_groups.csv", index=False)
+    sbg = strict_by_group(ht, groups)
+    sbg.to_csv(out_dir / "strict_by_group.csv", index=False)
+    for m in ("broad", "strict", "strict_govwide"):
+        zeros_table(ht, groups, m).to_csv(out_dir / f"zeros_{m}.csv", index=False)
+    conc = pd.concat([concentration(ht, m) for m in ("broad", "strict")], ignore_index=True)
+    conc.to_csv(out_dir / "concentration.csv", index=False)
+    cl = county_line_count(pairs, uni, load_adjacency())
+    cl.to_csv(out_dir / "county_line.csv", index=False)
     summary = {
         "awards_in_universe": len(aw),
         "pairs": len(pairs),
         "by_kind": pairs["kind"].value_counts().to_dict(),
         "share_core": share_with_candidate(ht).to_dict("records"),
+        "strict_by_group": sbg.to_dict("records"),
+        "concentration": conc.to_dict("records"),
+        "county_line": cl.to_dict("records"),
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, default=str))
     return summary

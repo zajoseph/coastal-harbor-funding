@@ -128,3 +128,32 @@ def test_subapplicant_award_flag_excludes_not_selected_and_unfunded():
         }
     )
     assert cv.subapplicant_award_flag(sa).tolist() == [True, True, False, False, False, True]
+
+
+def test_strict_govwide_groups_zeros_concentration_countyline():
+    aw = pd.DataFrame(
+        [
+            _award("a1", "UEIA", "53009", True, amt=10.0),  # H1 strict
+            _award("a3", "UEIB", "06059", True, amt=5.0),  # H2 govwide + kw -> strict_govwide
+            _award("a6", "UEIA", "53031", False, amt=1.0),  # H1 entity_fail, adjacent county
+        ]
+    )
+    uni = _uni()
+    p = cv.candidate_pairs(aw, _cw(), uni)
+    assert p.loc[p["award_id"] == "a3", "strict_govwide"].item()
+    ht = cv.harbor_table(p, uni)
+    g = cv.harbor_uei_groups(_cw(), uni).set_index("harbor_id")
+    assert g.loc["H1", "uei_group"] == "harbor_specific"
+    assert g.loc["H2", "uei_group"] == "government_wide_only"
+    assert g.loc["H3", "uei_group"] == "government_wide_only"  # LB override
+    assert g.loc["H4", "uei_group"] == "no_uei"
+    sbg = cv.strict_by_group(ht, g.reset_index()).set_index("denominator")
+    assert sbg.loc["all core", "strict"] == 1 / 3
+    assert sbg.loc["core with harbor-specific UEI", "strict"] == 1.0
+    assert sbg.loc["all core", "strict_govwide"] == 1 / 3
+    z = cv.zeros_table(ht, g.reset_index(), "strict")
+    assert int(z["zero"].sum()) == 2
+    c = cv.concentration(ht, "broad", top=1).set_index("set")
+    assert c.loc["with LA/LB", "top1_harbors"] == "H1"
+    cl = cv.county_line_count(p, uni, {("53009", "53031")})
+    assert int(cl["adjacent_only"].sum()) == 1
