@@ -250,3 +250,49 @@ def test_process_end_to_end(tmp_path, monkeypatch, cfg):
         ]
         == 1
     )
+
+
+# --- T2.2 competitive config -------------------------------------------------
+
+COMPETITIVE = config.ROOT / "src/harborfund/ingest/usaspending_competitive.toml"
+
+
+def test_competitive_config_covers_inventory():
+    """Every competitive inventory row sourced from USAspending has a download."""
+    cfg = us.load_config(COMPETITIVE)
+    inv = us.load_inventory()
+    want = set(
+        inv.loc[
+            (inv["channel"] == "competitive")
+            & (inv["award_data_source"] == "usaspending_assistance"),
+            "program_id",
+        ]
+    )
+    have = {p for d in cfg["downloads"] for p in d["program_ids"]}
+    assert want <= have
+    assert us.out_subdir(cfg) == "usaspending_competitive"
+    assert us.task_id(cfg) == "T2.2"
+    assert us.out_subdir(us.load_config()) == "usaspending_pilot"
+
+
+def test_classify_fon_programs(inv):
+    dl = {
+        "program_id": "noaa_ocm_resilience",
+        "fon_default": "other_11473",
+        "fon_review_text": "resilien",
+        "fon_programs": {"NOAA-NOS-OCM-2015-2004324": "noaa_ocm_resilience"},
+    }
+    df = pd.DataFrame(index=range(3))
+    fon = pd.Series(["noaa-nos-ocm-2015-2004324", "NOAA-NOS-OCM-2016-9", ""])
+    text = pd.Series(["x", "coastal resilience grants", "B-WET"])
+    c = us.classify(df, "11.473", pd.Series([2015, 2016, 2017]), text, inv, fon=fon, dl=dl)
+    assert c["program_id"].tolist() == ["noaa_ocm_resilience", "other_11473", "other_11473"]
+    assert c["fon_review"].tolist() == [False, True, False]
+
+
+def test_classify_default_program_from_config(inv):
+    df = pd.DataFrame(index=range(1))
+    c = us.classify(
+        df, "20.934", pd.Series([2020]), pd.Series(["x"]), inv, dl={"program_id": "infra"}
+    )
+    assert c["program_id"].tolist() == ["infra"]

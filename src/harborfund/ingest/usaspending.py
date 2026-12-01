@@ -48,7 +48,8 @@ TRANSACTIONS_ENDPOINT = "/api/v2/download/transactions/"
 SOURCE_ID = "usaspending"
 LICENSE_NOTE = "U.S. federal spending data from USAspending.gov; terms of use not checked"
 DEFAULT_CONFIG = Path(__file__).with_name("usaspending_pilot.toml")
-OUT_SUBDIR = "usaspending_pilot"
+OUT_SUBDIR = "usaspending_pilot"  # default; a config's [output] subdir overrides it
+DEFAULT_TASK = "T1.1"
 
 STATE_FIPS = {
     "01": "AL",
@@ -130,6 +131,14 @@ def load_config(path: Path | None = None) -> dict:
         cfg = tomllib.load(f)
     cfg["_path"] = str(path)
     return cfg
+
+
+def out_subdir(cfg: dict) -> str:
+    return cfg.get("output", {}).get("subdir", OUT_SUBDIR)
+
+
+def task_id(cfg: dict) -> str:
+    return cfg.get("output", {}).get("task", DEFAULT_TASK)
 
 
 def load_inventory(path: Path | None = None) -> pd.DataFrame:
@@ -349,7 +358,7 @@ def download(cfg: dict, run_date: str, only: list[str] | None, force: bool, dry_
             continue
         out_dir.mkdir(parents=True, exist_ok=True)
         meta = {
-            "task": "T1.1",
+            "task": task_id(cfg),
             "download": dl["name"],
             "aln": dl["aln"],
             "program_ids": dl["program_ids"],
@@ -396,7 +405,7 @@ def download_zcta(cfg: dict, run_date: str, force: bool, dry_run: bool, session)
                 url,
                 retrieved,
                 {
-                    "task": "T1.1",
+                    "task": task_id(cfg),
                     "file": rel(dest),
                     "rows": n,
                     "delimiter": "|",
@@ -547,6 +556,7 @@ def classify(
     inv: pd.DataFrame,
     fain: pd.Series | None = None,
     fon: pd.Series | None = None,
+    dl: dict | None = None,
 ) -> pd.DataFrame:
     """Add program_id, program_basis, earmark and harbor flags. Never drops rows.
 
@@ -599,9 +609,21 @@ def classify(
         out["earmark_candidate_year"] = (rnd >= cpf_start).fillna(False)
         out["earmark_flag"] = pdm_cpf
     else:
-        pid = {"11.300": "eda_public_works", "11.307": "eda_eaa"}.get(aln, f"aln_{aln}")
+        dl = dl or {}
+        pid = dl.get("program_id") or {"11.300": "eda_public_works", "11.307": "eda_eaa"}.get(
+            aln, f"aln_{aln}"
+        )
         out["program_id"] = pid
         out["program_basis"] = "aln"
+        fon_map = dl.get("fon_programs") or {}
+        if fon_map:
+            key = fon.str.upper().str.replace(r"[^A-Z0-9]", "", regex=True)
+            norm_map = {_norm_fon(k): v for k, v in fon_map.items()}
+            hit = key.map(norm_map)
+            out["program_id"] = hit.fillna(dl.get("fon_default", pid))
+            out["program_basis"] = "fon:" + fon.where(fon != "", "blank")
+            review_rx = dl.get("fon_review_text")
+            out["fon_review"] = hit.isna() & text_flag(text, review_rx) if review_rx else False
         out["earmark_candidate_year"] = False
         out["earmark_flag"] = cpf
         out["eda_rlf_flag"] = text_flag(text, RLF_RE)
@@ -620,6 +642,10 @@ def classify(
         else:
             out.loc[m, "harbor_rule"] = "no rule in inventory"
     return out
+
+
+def _norm_fon(f: str) -> str:
+    return re.sub(r"[^A-Z0-9]", "", f.upper())
 
 
 def whole_words(rx: str) -> str:
@@ -675,6 +701,7 @@ def process_prime(
     cfg: dict,
     inv: pd.DataFrame,
     counties: set[str],
+    dl: dict | None = None,
 ) -> pd.DataFrame:
     """level = 'award' (PrimeAwardSummaries) or 'transaction' (PrimeTransactions)."""
     if df.empty:
@@ -725,6 +752,7 @@ def process_prime(
         inv,
         fain=col(df, "award_id_fain"),
         fon=col(df, "funding_opportunity_number"),
+        dl=dl,
     )
 
     out = pd.DataFrame(index=df.index)
@@ -758,6 +786,7 @@ def process_subawards(
     counties: set[str],
     zc: pd.DataFrame,
     prime_fon: dict | None = None,
+    dl: dict | None = None,
 ) -> pd.DataFrame:
     """prime_fon maps prime_award_unique_key -> funding opportunity number (subaward files lack it)."""
     if df.empty:
@@ -793,7 +822,7 @@ def process_subawards(
         + col(df, "subaward_description")
     )
     fon = col(df, "prime_award_unique_key").map(prime_fon or {}).fillna("")
-    c = classify(df, aln, fy, text, inv, fain=col(df, "prime_award_fain"), fon=fon)
+    c = classify(df, aln, fy, text, inv, fain=col(df, "prime_award_fain"), fon=fon, dl=dl)
 
     out = pd.DataFrame(index=df.index)
     out["aln"] = aln
@@ -823,7 +852,7 @@ def process(cfg: dict, run_date: str | None) -> dict:
     raw_parent = config.RAW_DIR / SOURCE_ID
     run_dir = raw_parent / run_date if run_date else latest_date_dir(raw_parent)
     zc = load_zcta_county(run_dir.name)
-    out_dir = config.PROCESSED_DIR / OUT_SUBDIR
+    out_dir = config.PROCESSED_DIR / out_subdir(cfg)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     frames = {"prime_awards": [], "prime_transactions": [], "subawards": []}
@@ -842,8 +871,8 @@ def process(cfg: dict, run_date: str | None) -> dict:
         a_raw = read_kind(dl_dir, "PrimeAwardSummaries")
         t_raw = read_kind(dl_dir, "PrimeTransactions")
         s_raw = read_kind(dl_dir, "Subawards")
-        a = process_prime(a_raw, "award", dl["aln"], window, cfg, inv, counties)
-        t = process_prime(t_raw, "transaction", dl["aln"], window, cfg, inv, counties)
+        a = process_prime(a_raw, "award", dl["aln"], window, cfg, inv, counties, dl)
+        t = process_prime(t_raw, "transaction", dl["aln"], window, cfg, inv, counties, dl)
         prime_fon = (
             dict(
                 zip(
@@ -854,7 +883,7 @@ def process(cfg: dict, run_date: str | None) -> dict:
             if {"assistance_award_unique_key", "funding_opportunity_number"} <= set(a_raw.columns)
             else {}
         )
-        s = process_subawards(s_raw, dl["aln"], window, cfg, inv, counties, zc, prime_fon)
+        s = process_subawards(s_raw, dl["aln"], window, cfg, inv, counties, zc, prime_fon, dl)
         frames["prime_awards"].append(a)
         frames["prime_transactions"].append(t)
         frames["subawards"].append(s)
