@@ -337,3 +337,31 @@ def test_state_gov_flag():
         True,
     ]
     assert not us.state_gov_flag(names[3:4], pd.Series([False], index=[3])).any()
+
+
+def test_apply_record_corrections_guarded():
+    import pandas as pd
+
+    from harborfund.ingest import usaspending as us
+
+    raw = pd.DataFrame(
+        {
+            "award_id_fain": ["A1", "A1", "B2"],
+            "transaction_description": ["WRONG TEXT copied", "right text already", "other"],
+            "primary_place_of_performance_city_name": ["ABERDEEN", "ABERDEEN", "X"],
+        }
+    )
+    corr = pd.DataFrame(
+        {
+            "award_id": ["A1", "A1"],
+            "field": ["description", "pop_city"],
+            "old_value": ["wrong text", "ABERDEEN"],
+            "new_value": ["FIXED", "TACOMA"],
+        }
+    )
+    out, log = us.apply_record_corrections(raw, corr, "prime_transactions")
+    assert out["transaction_description"].tolist() == ["FIXED", "right text already", "other"]
+    assert out["primary_place_of_performance_city_name"].tolist() == ["TACOMA", "TACOMA", "X"]
+    assert raw["transaction_description"].iloc[0] == "WRONG TEXT copied"  # input untouched
+    d = {x["field"]: x for x in log}
+    assert d["description"]["rows_guard_failed"] == 1

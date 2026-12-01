@@ -888,6 +888,69 @@ def process_subawards(
     return res[res["in_states"] | res["in_coastal_county"]].reset_index(drop=True)
 
 
+# --------------------------------------------------------------------------- record corrections
+
+CORRECTIONS_PATH = config.REFERENCE_DIR / "award_record_corrections.csv"
+# Logical field names in award_record_corrections.csv -> raw USAspending columns.
+# A correction is applied to every listed column present in the file being read.
+CORRECTION_FIELDS: dict[str, list[str]] = {
+    "description": ["prime_award_base_transaction_description", "transaction_description"],
+    "pop_city": ["primary_place_of_performance_city_name"],
+    "pop_county_name": ["primary_place_of_performance_county_name"],
+    "pop_county_fips": [
+        "prime_award_summary_place_of_performance_county_fips_code",
+        "prime_award_transaction_place_of_performance_county_fips_code",
+    ],
+    "pop_zip": ["primary_place_of_performance_zip_4"],
+    "pop_code": ["primary_place_of_performance_code"],
+}
+
+
+def load_corrections(path: Path | None = None) -> pd.DataFrame:
+    path = Path(path) if path else CORRECTIONS_PATH
+    if not path.exists():
+        return pd.DataFrame(columns=["award_id", "field", "old_value", "new_value"])
+    return pd.read_csv(path, dtype=str, keep_default_na=False)
+
+
+def apply_record_corrections(
+    df: pd.DataFrame, corrections: pd.DataFrame, kind: str, key: str = "award_id_fain"
+) -> tuple[pd.DataFrame, list[dict]]:
+    """Apply documented field corrections to raw rows (by FAIN), before any derivation.
+
+    ``old_value`` is a guard: a row is changed only if its current value starts with
+    ``old_value`` (case-insensitive, whitespace-trimmed). Rows that fail the guard are
+    left alone and reported, so a later USAspending fix or a stale correction is visible.
+    Raw files on disk are never modified.
+    """
+    log: list[dict] = []
+    if df.empty or corrections.empty or key not in df:
+        return df, log
+    df = df.copy()
+    for c in corrections.itertuples(index=False):
+        rows = df[key] == c.award_id
+        if not rows.any():
+            continue
+        cols = [x for x in CORRECTION_FIELDS.get(c.field, [c.field]) if x in df.columns]
+        for colname in cols:
+            cur = df.loc[rows, colname].fillna("").astype(str)
+            ok = cur.str.strip().str.upper().str.startswith(c.old_value.strip().upper())
+            idx = cur.index[ok]
+            df.loc[idx, colname] = c.new_value
+            log.append(
+                {
+                    "kind": kind,
+                    "award_id": c.award_id,
+                    "field": c.field,
+                    "column": colname,
+                    "rows_matched": int(rows.sum()),
+                    "rows_changed": int(ok.sum()),
+                    "rows_guard_failed": int((~ok).sum()),
+                }
+            )
+    return df, log
+
+
 def process(cfg: dict, run_date: str | None) -> dict:
     inv = load_inventory()
     if "pidp_cpf" not in inv.index:
@@ -909,7 +972,9 @@ def process(cfg: dict, run_date: str | None) -> dict:
         "processed_utc": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
         "config": rel(Path(cfg["_path"])),
         "downloads": {},
+        "record_corrections": [],
     }
+    corrections = load_corrections()
     for dl in cfg["downloads"]:
         dl_dir = run_dir / dl["name"]
         if not dl_dir.exists():
@@ -919,6 +984,22 @@ def process(cfg: dict, run_date: str | None) -> dict:
         a_raw = read_kind(dl_dir, "PrimeAwardSummaries")
         t_raw = read_kind(dl_dir, "PrimeTransactions")
         s_raw = read_kind(dl_dir, "Subawards")
+        # Documented record corrections (data/reference/award_record_corrections.csv).
+        a_src, t_src = a_raw.attrs.get("source_files", []), t_raw.attrs.get("source_files", [])
+        a_raw, a_log = apply_record_corrections(a_raw, corrections, "prime_awards")
+        t_raw, t_log = apply_record_corrections(t_raw, corrections, "prime_transactions")
+        # Subawards: only the prime's base description is carried (keyed on the prime FAIN);
+        # the subaward's own place of performance is the subrecipient's, not corrected here.
+        s_src = s_raw.attrs.get("source_files", [])
+        s_raw, s_log = apply_record_corrections(
+            s_raw,
+            corrections[corrections["field"] == "description"],
+            "subawards",
+            "prime_award_fain",
+        )
+        a_raw.attrs["source_files"], t_raw.attrs["source_files"] = a_src, t_src
+        s_raw.attrs["source_files"] = s_src
+        log["record_corrections"] += [{"download": dl["name"], **x} for x in a_log + t_log + s_log]
         a = process_prime(a_raw, "award", dl["aln"], window, cfg, inv, counties, dl)
         t = process_prime(t_raw, "transaction", dl["aln"], window, cfg, inv, counties, dl)
         prime_fon = (

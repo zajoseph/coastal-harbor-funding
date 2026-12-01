@@ -251,7 +251,13 @@ def unify_subapplicants(sa: pd.DataFrame) -> pd.DataFrame:
             "award_source": "subapplicant",
             "program_id": sa["program_id"],
             "fy": pd.to_numeric(sa["fiscalYear"], errors="coerce").astype("Int64"),
-            "amount_nominal": pd.to_numeric(sa["federalShareAmount"], errors="coerce"),
+            # T2.5a's extract was rebuilt with `_nominal` dollar columns (2026-12-01).
+            "amount_nominal": pd.to_numeric(
+                sa["federalShareAmount_nominal"]
+                if "federalShareAmount_nominal" in sa
+                else sa["federalShareAmount"],
+                errors="coerce",
+            ),
             "recipient_name": sa["subapplicantName"],
             "uei": norm_uei(sa["subapplicantUei"]),
             "duns": pd.Series(pd.NA, index=sa.index, dtype="string"),

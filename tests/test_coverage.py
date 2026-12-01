@@ -103,3 +103,28 @@ def test_period():
         "rollback",
         "rollback",
     ]
+
+
+def test_subapplicant_award_flag_excludes_not_selected_and_unfunded():
+    sa = pd.DataFrame(
+        {
+            "status": [
+                "Subaward Accepted",
+                "Closed",
+                "Closed",
+                "Not Selected",
+                "Submitted to FEMA",
+                "Obligated",
+            ],
+            "selectionStatus": [
+                "Identified for Further Review",
+                None,
+                None,
+                "Not Selected",
+                "Identified for Further Review",
+                None,
+            ],
+            "totalObligatedAmount_nominal": ["10", "5", "0", "0", "0", "7"],
+        }
+    )
+    assert cv.subapplicant_award_flag(sa).tolist() == [True, True, False, False, False, True]

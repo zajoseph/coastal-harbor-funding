@@ -37,6 +37,7 @@ from pathlib import Path
 import pandas as pd
 
 from harborfund import config
+from harborfund.ingest import usaspending as us
 from harborfund.link import crosswalk_match as cm
 
 UNIVERSE_PATH = config.REFERENCE_DIR / "harbor_universe.csv"
@@ -120,20 +121,84 @@ def usaspending_universe(primes: pd.DataFrame, subs: pd.DataFrame) -> pd.DataFra
     return u
 
 
-def subapplicant_awards(sa: pd.DataFrame, counties: set[str]) -> pd.DataFrame:
-    """OpenFEMA BRIC/PDM subapplications that became awards, coastal counties, FY2010+."""
-    fy = pd.to_numeric(sa["fiscalYear"], errors="coerce")
-    status = sa["status"].fillna("").str.lower()
-    sel = sa["selectionStatus"].fillna("").str.lower()
-    awarded = status.str.contains("accepted|approved|obligat|closed") | sel.str.contains("select")
-    sa = sa[(fy >= config.STUDY_FY_START) & awarded]
-    u = cm.subapplicant_universe(sa, counties)
-    u["amount_nominal"] = pd.to_numeric(
-        sa.set_index("subapplicationIdentifier")
-        .reindex(u["award_id"])["totalObligatedAmount"]
-        .values,
-        errors="coerce",
+# OpenFEMA HmaSubapplications ``status`` values treated as awarded (checked against
+# the 2026-11-18 extract, T2.2 chat 2). The extract has no withdrawn / cancelled /
+# de-obligated status and no negative obligation. ``selectionStatus`` is not used:
+# it is blank for every PDM row, and "Identified for Further Review" also sits on
+# BRIC rows still "Submitted to FEMA" (FY2023-25, not awarded).
+AWARDED_STATUSES = {
+    "Subaward Accepted",
+    "Obligated",
+    "Closed",
+    "Closeout Initiated",
+    "Subgrant Financial Reconciliation",
+}
+SUBAPP_PROGRAMS = {"bric", "pdm_competitive"}  # pdm_cpf earmarks -> T2.4; LPDM out of window
+
+
+def _obligated(sa: pd.DataFrame) -> pd.Series:
+    col = (
+        "totalObligatedAmount_nominal"
+        if "totalObligatedAmount_nominal" in sa
+        else "totalObligatedAmount"
     )
+    return pd.to_numeric(sa[col], errors="coerce").fillna(0.0)
+
+
+def subapplicant_award_flag(sa: pd.DataFrame) -> pd.Series:
+    """True where the subapplication is an award: awarded status and obligation > 0.
+
+    ``Closed`` rows with $0 obligated (closed without funding) are not awards.
+    """
+    return sa["status"].isin(AWARDED_STATUSES) & (_obligated(sa) > 0)
+
+
+def status_table(sa: pd.DataFrame) -> pd.DataFrame:
+    """status x selectionStatus x program with counts, obligations and the award flag."""
+    x = sa.assign(
+        selectionStatus=sa["selectionStatus"].fillna("(blank)"),
+        obligated=_obligated(sa),
+        awarded=subapplicant_award_flag(sa),
+    )
+    x = x[pd.to_numeric(x["fiscalYear"], errors="coerce") >= config.STUDY_FY_START]
+    return (
+        x.groupby(["program_id", "status", "selectionStatus"])
+        .agg(
+            n=("obligated", "size"),
+            n_obligated_pos=("obligated", lambda s: int((s > 0).sum())),
+            obligated_nominal=("obligated", "sum"),
+            n_awarded=("awarded", "sum"),
+        )
+        .reset_index()
+    )
+
+
+def subapplicant_awards(sa: pd.DataFrame, counties: set[str]) -> pd.DataFrame:
+    """OpenFEMA BRIC/PDM-competitive subapplications that became awards, coastal counties, FY2010+."""
+    fy = pd.to_numeric(sa["fiscalYear"], errors="coerce")
+    keep = (
+        (fy >= config.STUDY_FY_START)
+        & sa["program_id"].isin(SUBAPP_PROGRAMS)
+        & subapplicant_award_flag(sa)
+    )
+    sa = sa[keep]
+    u = cm.subapplicant_universe(sa, counties)
+    amt = _obligated(sa)
+    amt.index = sa["subapplicationIdentifier"].values
+    u["amount_nominal"] = amt.reindex(u["award_id"]).values
+    # Keyword flag on the subapplication title (inventory rule for bric/pdm_competitive);
+    # crosswalk_match leaves it False because T1.3 hand-labelled subapplicants instead.
+    inv = us.load_inventory()
+    for pid in u["program_id"].unique():
+        m = u["program_id"] == pid
+        rx = us.harbor_regex(inv, pid)
+        if rx is None:
+            u.loc[m, "harbor_kw_flag"] = True
+        elif rx:
+            u.loc[m, "harbor_kw_flag"] = us.text_flag(
+                u.loc[m, "description"].fillna("").astype(str), us.whole_words(rx)
+            )
+    u["harbor_kw_flag"] = u["harbor_kw_flag"].astype(bool)
     return u
 
 
