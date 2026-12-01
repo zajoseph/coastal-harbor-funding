@@ -79,6 +79,11 @@ fon_review_text = "resilien"
 "NOAA-NOS-CSC-2014-2003982" = "noaa_ocm_resilience"
 "NOAA-NOS-OCM-2015-2004324" = "noaa_ocm_resilience"
 "NOAA-NOS-OCM-2023-2008068" = "noaa_ocm_resilience"
+# Blank-FON awards confirmed on NOAA's 2015-16 Regional Coastal Resilience Grants list
+# (https://coast.noaa.gov/resilience-grant/projects, opened 2026-12-01).
+[downloads.award_programs]
+"NA16NOS4730009" = "noaa_ocm_resilience"  # University of San Diego, Connecting the Dots, $689,850
+"NA16NOS4730015" = "noaa_ocm_resilience"  # Washington Sea Grant (UW), risk communication, $879,255
 
 [[downloads]]
 name = "aln_11.417"

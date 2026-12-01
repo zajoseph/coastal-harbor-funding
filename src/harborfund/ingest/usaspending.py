@@ -669,6 +669,17 @@ def classify(
             out["program_basis"] = "fon:" + fon.where(fon != "", "blank")
             review_rx = dl.get("fon_review_text")
             out["fon_review"] = hit.isna() & text_flag(text, review_rx) if review_rx else False
+        # Award-level program assignments (FAIN -> program_id) for records whose FON is
+        # blank or unlisted but whose competition is confirmed from an agency list.
+        award_map = dl.get("award_programs") or {}
+        if award_map and fain is not None:
+            fa = fain.reindex(out.index).fillna("")
+            hit_a = fa.map(award_map)
+            m = hit_a.notna()
+            out.loc[m, "program_id"] = hit_a[m]
+            out.loc[m, "program_basis"] = "award_id:" + fa[m]
+            if "fon_review" in out:
+                out.loc[m, "fon_review"] = False
         out["earmark_candidate_year"] = False
         out["earmark_flag"] = cpf
         out["eda_rlf_flag"] = text_flag(text, RLF_RE)
