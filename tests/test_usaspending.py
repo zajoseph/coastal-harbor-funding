@@ -365,3 +365,17 @@ def test_apply_record_corrections_guarded():
     assert raw["transaction_description"].iloc[0] == "WRONG TEXT copied"  # input untouched
     d = {x["field"]: x for x in log}
     assert d["description"]["rows_guard_failed"] == 1
+
+
+def test_harbor_regex_unparenthesised_form():
+    import pandas as pd
+
+    from harborfund.ingest import usaspending as us
+
+    inv = pd.DataFrame(
+        {"harbor_relevance_filter": ["keep ports; keyword regex: harbor|port|wharf"]},
+        index=["raise_build_tiger"],
+    )
+    assert us.harbor_regex(inv, "raise_build_tiger") == "harbor|port|wharf"
+    assert us.harbor_regex(us.load_inventory(), "raise_build_tiger").startswith("harbor|port")
+    assert us.harbor_regex(us.load_inventory(), "infra") == ""

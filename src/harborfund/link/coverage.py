@@ -578,6 +578,33 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def recompute_unparsed_kw(aw: pd.DataFrame, primes: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Keyword flag for programs whose inventory rule the ingest could not parse.
+
+    Bug found after coverage run 2 (2026-12-02): ``harbor_regex`` only read a
+    parenthesised regex, so raise_build_tiger ("keyword regex: harbor|port|...") was
+    processed as "no rule in inventory" and never flagged. ``harbor_regex`` is fixed;
+    until ``process`` is re-run on the raw files, the flag is recomputed here on the
+    award description for those programs (the ingest's text may hold more fields).
+    """
+    inv = us.load_inventory()
+    rules = primes.groupby("program_id")["harbor_rule"].first()
+    fixed = {}
+    aw = aw.copy()
+    for pid, rule in rules.items():
+        if rule != "no rule in inventory":
+            continue
+        rx = us.harbor_regex(inv, pid)
+        if not rx:
+            continue
+        m = aw["program_id"] == pid
+        flag = us.text_flag(aw.loc[m, "description"].fillna("").astype(str), us.whole_words(rx))
+        aw.loc[m, "harbor_kw_flag"] = flag
+        fixed[pid] = {"rows": int(m.sum()), "flagged": int(flag.sum())}
+    aw["harbor_kw_flag"] = aw["harbor_kw_flag"].astype(bool)
+    return aw, fixed
+
+
 def run_record() -> dict:
     """Commit, UTC timestamp, and sha256 / mtime / size of every input file."""
     import datetime as dt
@@ -641,6 +668,7 @@ def run(out_dir: Path | None = None) -> dict:
     primes = pd.read_csv(USASPENDING_DIR / "prime_awards.csv", dtype=str, low_memory=False)
     subs = pd.read_csv(USASPENDING_DIR / "subawards.csv", dtype=str, low_memory=False)
     aw = usaspending_universe(primes, subs)
+    aw, kw_fixed = recompute_unparsed_kw(aw, primes)
     # BRIC/PDM: agency list replaces 97.047 primes/subawards (settled decision).
     aw = aw[
         ~aw["program_id"].isin(["bric", "pdm_competitive", "pdm_cpf", "pdm_other", "other_97047"])
@@ -683,6 +711,7 @@ def run(out_dir: Path | None = None) -> dict:
     cl.to_csv(out_dir / "county_line.csv", index=False)
     summary = {
         "run_record": run_record(),
+        "kw_flag_recomputed": kw_fixed,
         "awards_in_universe": len(aw),
         "pairs": len(pairs),
         "by_kind": pairs["kind"].value_counts().to_dict(),

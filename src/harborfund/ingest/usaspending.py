@@ -507,7 +507,12 @@ def harbor_regex(inv: pd.DataFrame, program_id: str) -> str | None:
     if rule.lower().startswith("all"):
         return None
     m = re.search(r"\(([^()]*\|[^()]*)\)", rule)
-    return m.group(1) if m else ""
+    if m:
+        return m.group(1)
+    # Unparenthesised form, e.g. raise_build_tiger "...; keyword regex: harbor|port|...".
+    # Before 2026-12-02 this form returned "", so RAISE rows were never keyword-flagged.
+    m = re.search(r"keyword regex:\s*([^;()]*\|[^;()]*)", rule)
+    return m.group(1).strip() if m else ""
 
 
 def load_counties(cfg: dict) -> pd.DataFrame:
