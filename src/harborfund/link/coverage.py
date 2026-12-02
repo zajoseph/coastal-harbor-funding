@@ -416,6 +416,33 @@ def zeros_table(ht: pd.DataFrame, groups: pd.DataFrame, measure: str = "broad") 
     )
 
 
+ZERO_DIMENSIONS = ["uei_group", "owner_type", "state", "size_class"]
+
+
+def zeros_by_dimension(ht: pd.DataFrame, groups: pd.DataFrame) -> pd.DataFrame:
+    """Core harbors with zero candidates, one row per measure x dimension x value."""
+    h = ht.drop(columns=[c for c in ("state", "owner_type") if c in ht]).merge(
+        groups.drop(columns=["core"]), on="harbor_id", how="left"
+    )
+    h = h[h["core"]]
+    rows = []
+    for m in ("broad", "strict", "strict_govwide"):
+        z = h[f"{m}_n"] == 0
+        for d in [c for c in ZERO_DIMENSIONS if c in h]:
+            for v, sub in h.groupby(d):
+                rows.append(
+                    {
+                        "measure": m,
+                        "dimension": d,
+                        "value": v,
+                        "harbors": len(sub),
+                        "zero": int(z[sub.index].sum()),
+                        "zero_harbors": ";".join(sorted(sub.loc[z[sub.index], "harbor_id"])),
+                    }
+                )
+    return pd.DataFrame(rows)
+
+
 def concentration(ht: pd.DataFrame, measure: str = "broad", top: int = 5) -> pd.DataFrame:
     """Share of core nominal dollars at the top-``top`` harbors, with and without LA/LB."""
     h = ht[ht["core"]]
@@ -472,6 +499,56 @@ def county_line_count(pairs: pd.DataFrame, universe: pd.DataFrame, adj) -> pd.Da
     )
 
 
+# --- Size proxy ---------------------------------------------------------------
+# The inventory's ports.csv (fishing-port-access-gaps @ 53778ae) has no numeric size
+# column: CA rows carry "unit share x% of CA ex-vessel value" in free text and OR/WA rows
+# none. The same commit's data/processed/port_month.csv has monthly ex-vessel value per
+# harbor (CDFW MFDE / ODFW / PacFIN), keyed on the same port_id. Size proxy = mean annual
+# ex-vessel value, calendar 2019-2024 (the window the CA shares use). Where the
+# landing unit is shared by several harbors (PacFIN/ODFW groups, n_ports_in_unit > 1) the
+# value is not harbor-level, so those harbors get class "shared unit" instead of a guess.
+SIZE_INVENTORY_COMMIT = "53778aeb5b6326a7aad0cae25091e0387c189525"
+SIZE_PATH = config.RAW_DIR / "inventory" / SIZE_INVENTORY_COMMIT[:7] / "port_month.csv"
+SIZE_YEARS = (2019, 2024)
+
+
+def size_proxy(path: Path | None = None) -> pd.DataFrame | None:
+    """Per inventory harbor: mean annual ex-vessel value 2019-24 and size class.
+
+    Classes: terciles (small / medium / large) over harbors whose landing unit is their
+    own (``n_ports_in_unit == 1``); 'shared unit' otherwise; 'no all-species value'
+    where the only rows are one species (WA: Dungeness crab, regional PacFIN units). Withheld months count as
+    missing (sum of published months / 6 years), so withheld-heavy small ports read low.
+    Returns None if the file isn't present.
+    """
+    path = path or SIZE_PATH
+    if not Path(path).exists():
+        return None
+    p = pd.read_csv(path, dtype={"month": str, "port_id": str})
+    all_ports = sorted(p["port_id"].unique())
+    # WA rows are Dungeness crab only, in regional PacFIN units: no all-species value.
+    p = p[p["species_scheme"].fillna("all") == "all"]
+    yr = p["month"].str[:4].astype(int)
+    p = p[yr.between(*SIZE_YEARS)]
+    nyears = SIZE_YEARS[1] - SIZE_YEARS[0] + 1
+    g = p.groupby("port_id").agg(
+        landing_unit=("unit_id", "first"),
+        n_ports_in_unit=("n_ports_in_unit", "max"),
+        months_published=("value_usd", lambda s: int(s.notna().sum())),
+        exvessel_usd_2019_24=("value_usd", "sum"),
+    )
+    g["exvessel_annual_usd"] = g["exvessel_usd_2019_24"] / nyears
+    own = g["n_ports_in_unit"] == 1
+    g["size_class"] = "shared unit"
+    g.loc[own, "size_class"] = pd.qcut(
+        g.loc[own, "exvessel_annual_usd"], 3, labels=["small", "medium", "large"]
+    ).astype(str)
+    g = g.reindex(all_ports)
+    g["size_class"] = g["size_class"].fillna("no all-species value")
+    g.index.name = "harbor_id"
+    return g.reset_index()
+
+
 # --- Main ---------------------------------------------------------------------
 
 
@@ -479,6 +556,71 @@ def load_universe() -> pd.DataFrame:
     u = pd.read_csv(UNIVERSE_PATH, dtype=str, keep_default_na=False)
     u["core"] = u["core"].str.lower() == "true"
     return u
+
+
+def _sha256(path: Path) -> str:
+    import hashlib
+
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def run_record() -> dict:
+    """Commit, UTC timestamp, and sha256 / mtime / size of every input file."""
+    import datetime as dt
+    import subprocess
+
+    try:
+        commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=True,
+            cwd=config.REFERENCE_DIR,
+        ).stdout.strip()
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=no"],
+            check=False,
+            capture_output=True,
+            text=True,
+            cwd=config.REFERENCE_DIR,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        commit, dirty = "unknown", ""
+    inputs = [
+        UNIVERSE_PATH,
+        config.REFERENCE_DIR / "harbor_entity_crosswalk.csv",
+        USASPENDING_DIR / "prime_awards.csv",
+        USASPENDING_DIR / "subawards.csv",
+        AGENCY_DIR / "fws_big_awards.csv",
+        SUBAPP_PATH,
+        SIZE_PATH,
+        *sorted((config.RAW_DIR / "census").glob("*/county_adjacency*.txt")),
+    ]
+    files = []
+    for f in inputs:
+        f = Path(f)
+        if f.exists():
+            st = f.stat()
+            files.append(
+                {
+                    "path": str(f.relative_to(config.DATA_DIR.parent)),
+                    "sha256": _sha256(f),
+                    "bytes": st.st_size,
+                    "mtime_utc": dt.datetime.fromtimestamp(st.st_mtime, dt.UTC).isoformat(),
+                }
+            )
+        else:
+            files.append({"path": str(f), "missing": True})
+    return {
+        "commit": commit,
+        "worktree_dirty": bool(dirty),
+        "run_utc": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
+        "inputs": files,
+    }
 
 
 def run(out_dir: Path | None = None) -> dict:
@@ -513,16 +655,24 @@ def run(out_dir: Path | None = None) -> dict:
     ht = harbor_table(main, uni)
     ht.to_csv(out_dir / "harbor_coverage.csv", index=False)
     groups = harbor_uei_groups(cw, uni)
+    size = size_proxy()
+    if size is not None:
+        groups = groups.merge(size, on="harbor_id", how="left")
+        groups["size_class"] = groups["size_class"].fillna("no inventory row")
+    else:
+        groups["size_class"] = "size file missing"
     groups.to_csv(out_dir / "harbor_uei_groups.csv", index=False)
     sbg = strict_by_group(ht, groups)
     sbg.to_csv(out_dir / "strict_by_group.csv", index=False)
     for m in ("broad", "strict", "strict_govwide"):
         zeros_table(ht, groups, m).to_csv(out_dir / f"zeros_{m}.csv", index=False)
+    zeros_by_dimension(ht, groups).to_csv(out_dir / "zeros_by_dimension.csv", index=False)
     conc = pd.concat([concentration(ht, m) for m in ("broad", "strict")], ignore_index=True)
     conc.to_csv(out_dir / "concentration.csv", index=False)
     cl = county_line_count(pairs, uni, load_adjacency())
     cl.to_csv(out_dir / "county_line.csv", index=False)
     summary = {
+        "run_record": run_record(),
         "awards_in_universe": len(aw),
         "pairs": len(pairs),
         "by_kind": pairs["kind"].value_counts().to_dict(),
