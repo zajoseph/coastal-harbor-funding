@@ -259,7 +259,17 @@ def candidate_pairs(awards: pd.DataFrame, cw: pd.DataFrame, universe: pd.DataFra
 
     # Keyword-only: flagged, located in the harbor's county, no entity match anywhere.
     matched = set(ent["award_row"])
-    kw = awards[awards["harbor_kw_flag"] & ~awards["award_row"].isin(matched)]
+    # A USAspending subaward whose prime has an entity match belongs to that prime's
+    # harbor (dropped there as a pass-through): it is not keyword-only anywhere else.
+    # Bug found after coverage run 1 (2026-12-02): 30 subawards of entity-matched primes
+    # (e.g. Port of Oakland and POLA Clean Ports subawards to terminal operators) became
+    # kw_only candidates at every harbor in the subrecipient's county.
+    is_prime = awards["award_source"] == "prime"
+    matched_primes = set(awards.loc[is_prime & awards["award_row"].isin(matched), "award_id"])
+    sub_of_matched = (awards["award_source"] == "subaward") & awards["prime_award_id"].isin(
+        matched_primes
+    )
+    kw = awards[awards["harbor_kw_flag"] & ~awards["award_row"].isin(matched) & ~sub_of_matched]
     h = universe[["harbor_id", "county_fips"]]
     kw_pairs = []
     for _, a in kw.iterrows():

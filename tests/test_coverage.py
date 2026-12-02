@@ -157,3 +157,49 @@ def test_strict_govwide_groups_zeros_concentration_countyline():
     assert c.loc["with LA/LB", "top1_harbors"] == "H1"
     cl = cv.county_line_count(p, uni, {("53009", "53031")})
     assert int(cl["adjacent_only"].sum()) == 1
+
+
+def test_subaward_of_matched_prime_is_not_keyword_only():
+    # Prime matched to H1 (WA 53009); its subaward sits in CA 06037 with a keyword flag.
+    aw = pd.DataFrame(
+        [
+            _award("P1", "UEIA", "53009", True),
+            _award("S1", "UEIX", "06037", True, src="subaward", prime="P1"),
+            _award("S2", "UEIX", "06037", True, src="subaward", prime="P9"),
+        ]
+    )
+    pairs = cv.candidate_pairs(aw, _cw(), _uni())
+    assert ("S1", "H3") not in set(zip(pairs["award_id"], pairs["harbor_id"]))
+    assert ("S2", "H3") in set(zip(pairs["award_id"], pairs["harbor_id"]))
+
+
+def test_size_proxy(tmp_path):
+    rows = []
+    for pid, unit, n, v, scheme in [
+        ("A", "A", 1, 10.0, "all"),
+        ("B", "B", 1, 20.0, "all"),
+        ("C", "C", 1, 30.0, "all"),
+        ("D", "U", 2, 40.0, "all"),
+        ("E", "W", 5, 50.0, "Dungeness crab"),
+    ]:
+        for y in range(2019, 2025):
+            rows.append(
+                {
+                    "port_id": pid,
+                    "month": f"{y}-01",
+                    "unit_id": unit,
+                    "species_scheme": scheme,
+                    "n_ports_in_unit": n,
+                    "value_usd": v,
+                }
+            )
+    f = tmp_path / "port_month.csv"
+    pd.DataFrame(rows).to_csv(f, index=False)
+    s = cv.size_proxy(f).set_index("harbor_id")["size_class"].to_dict()
+    assert s == {
+        "A": "small",
+        "B": "medium",
+        "C": "large",
+        "D": "shared unit",
+        "E": "no all-species value",
+    }
