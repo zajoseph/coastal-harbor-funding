@@ -203,3 +203,33 @@ def test_size_proxy(tmp_path):
         "D": "shared unit",
         "E": "no all-species value",
     }
+
+
+def test_big_facility_assignment_replaces_county_pairs():
+    # H1 and H4 share county 53009. A BIG row assigned to H1 lands only at H1; one
+    # assigned "none" lands nowhere; one with a subrecipient UEI matching H1's owner
+    # but assigned "none" (site rule: other facility of the same owner) lands nowhere.
+    rows = [
+        _award("B1", pd.NA, "53009", True, src="agency_list"),
+        _award("B2", pd.NA, "53009", True, src="agency_list"),
+        _award("B3", "UEIA", "53009", True, src="agency_list_sub"),
+    ]
+    aw = pd.DataFrame(rows)
+    aw["program_id"] = "fws_big"
+    aw["harbor_id_assigned"] = ["H1", "none", "none"]
+    aw["big_tier"] = ["2", "1", "not stated"]
+    pairs = cv.candidate_pairs(aw, _cw(), _uni())
+    got = set(zip(pairs["award_id"], pairs["harbor_id"], pairs["kind"]))
+    assert got == {("B1", "H1", "big_facility")}
+    assert not pairs["strict"].any()
+
+
+def test_department_wide_parks_uei_is_government_wide():
+    cw = pd.DataFrame(
+        {
+            "entity_type": ["county_department", "county_department"],
+            "entity_role": ["operator", "operator"],
+            "uei": ["LXKMK5ZYAYY7", "OTHER"],
+        }
+    )
+    assert list(cv.uei_scope(cw)) == ["government_wide", "harbor_specific"]

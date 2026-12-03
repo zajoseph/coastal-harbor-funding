@@ -7,7 +7,9 @@ facility-located BIG award table from:
 
 - ``data/reference/fws_big_facilities.csv`` (hand-built, one row per Pacific BIG award:
   facility named in FWS's own USAspending award description, or on an FWS Tier 2 list,
-  and the facility's county); and
+  the facility's county, the BIG tier (1 / 2 / "not stated") and, since T2.2 part 2, the
+  ``harbor_id`` the facility belongs to under the site rule, with ``harbor_basis``:
+  a harbor ID, ``none`` (not an inventory harbor) or ``unlocated``); and
 - the processed USAspending 15.622 subawards (subrecipient UEI and location), when the
   prime reports any.
 
@@ -53,6 +55,8 @@ def big_awards(facilities: pd.DataFrame, primes: pd.DataFrame, subs: pd.DataFram
             u["harbor_kw_flag"] = True
             u["description"] = f.facility + " | " + u["description"].fillna("")
             u["amount_incomplete"] = False
+            u["harbor_id_assigned"] = getattr(f, "harbor_id", "")
+            u["big_tier"] = f.tier
             rows.append(u)
             continue
         if not f.county_fips:
@@ -87,6 +91,8 @@ def big_awards(facilities: pd.DataFrame, primes: pd.DataFrame, subs: pd.DataFram
                         "geo_match_basis": "facility",
                         "prime_award_id": f.award_id if f.award_id in pr.index else pd.NA,
                         "amount_incomplete": amt is None or amt <= 0,
+                        "harbor_id_assigned": getattr(f, "harbor_id", ""),
+                        "big_tier": f.tier,
                     }
                 ]
             )
@@ -110,6 +116,14 @@ def run(out_dir: Path | None = None) -> dict:
         "amount_incomplete": int(big["amount_incomplete"].sum()),
         "facility_rows_in_reference": len(fac),
         "facility_rows_located": int((fac["county_fips"] != "").sum()),
+        "facility_rows_by_harbor_assignment": {
+            "harbor": int(
+                (~fac.get("harbor_id", pd.Series(dtype=str)).isin(["none", "unlocated"])).sum()
+            ),
+            "none": int((fac.get("harbor_id", pd.Series(dtype=str)) == "none").sum()),
+            "unlocated": int((fac.get("harbor_id", pd.Series(dtype=str)) == "unlocated").sum()),
+        },
+        "facility_rows_by_tier": fac["tier"].value_counts().to_dict(),
     }
     (out_dir / "agency_lists_log.json").write_text(json.dumps(summary, indent=2))
     return summary

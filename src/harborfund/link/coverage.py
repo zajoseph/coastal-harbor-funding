@@ -15,6 +15,8 @@ than one harbor):
   governments passes the location check, so these are reported separately.
 - ``kw_only``: harbor keyword flag, located in the harbor's county, no entity
   match to any harbor.
+- ``big_facility``: an FWS BIG award whose facility was assigned to the harbor by name
+  under the site rule (fws_big_facilities.csv, T2.2 part 2). Counted in broad, not strict.
 
 Coverage measures (T2.2 kickoff):
 
@@ -75,6 +77,11 @@ UEI_SCOPE_OVERRIDES = {
     # City of Long Beach Harbor Department registration also carries City
     # flood-control and CARES loan-fund awards (T1.3 truth set rows 40-41).
     "DBSHZ2LVFAE6": "government_wide",
+    # Sonoma County Regional Parks: a department registration covering every county
+    # park (its one profile award is a trail grant), not Spud Point Marina alone. With
+    # it harbor-specific, CA-bodega-bay was counted in the harbor-specific UEI group
+    # against the county = government-wide rule (T2.2 part 2, 2026-12-03).
+    "LXKMK5ZYAYY7": "government_wide",
 }
 
 # Programs: competitive inventory rows; Sea Grant pulled but out of totals; PSGP robustness.
@@ -277,6 +284,20 @@ def candidate_pairs(awards: pd.DataFrame, cw: pd.DataFrame, universe: pd.DataFra
         for hid in h.loc[h["county_fips"].isin(cs), "harbor_id"]:
             kw_pairs.append({"award_row": a["award_row"], "harbor_id": hid, "kind": "kw_only"})
     pairs = pd.concat([ent, pd.DataFrame(kw_pairs)], ignore_index=True)
+
+    # FWS BIG rows assigned to a harbor by facility name under the site rule
+    # (fws_big_facilities.csv harbor_id, T2.2 part 2): the assignment replaces the
+    # county-wide keyword pairs and any subrecipient-UEI match. "none" = no harbor.
+    if "harbor_id_assigned" in awards:
+        asg = awards[awards["harbor_id_assigned"].notna() & (awards["harbor_id_assigned"] != "")]
+        pairs = pairs[~pairs["award_row"].isin(asg["award_row"])]
+        big_pairs = [
+            {"award_row": r, "harbor_id": hid, "kind": "big_facility"}
+            for r, v in zip(asg["award_row"], asg["harbor_id_assigned"])
+            for hid in str(v).split(";")
+            if hid not in ("none", "unlocated")
+        ]
+        pairs = pd.concat([pairs, pd.DataFrame(big_pairs)], ignore_index=True)
     out = pairs.merge(awards, on="award_row", how="left")
 
     # Pass-through subawards whose prime is a candidate for the same harbor.
@@ -299,6 +320,24 @@ def candidate_pairs(awards: pd.DataFrame, cw: pd.DataFrame, universe: pd.DataFra
     out["strict_govwide"] = (out["kind"] == "govwide") & kwf
     out["period"] = period(out["fy"].astype("Int64"))
     return out
+
+
+def review_queue(pairs: pd.DataFrame) -> pd.DataFrame:
+    """Gate 1 hand-review queue: every candidate pair of a program in the totals.
+
+    A ``parent_government`` match failing the location check without a keyword hit stays
+    out (Gate 1); government-wide and parent matches that pass location are in, as in
+    coverage run 3 (docs/coverage_check.md A8). BIG Tier 1 stays in (it stays in the data;
+    flagged ``big_tier``) and PSGP, Sea Grant, ``other_11473`` and ``other_20823`` stay out.
+    """
+    drop = (
+        (pairs["kind"] == "entity_fail")
+        & (pairs["entity_role"] == "parent_government")
+        & ~pairs["harbor_kw_flag"].astype(bool)
+    )
+    q = pairs[~drop & ~pairs["program_id"].isin(EXCLUDED_FROM_TOTALS | ROBUSTNESS_ONLY)].copy()
+    q["match_type"] = q["kind"]
+    return q.sort_values(["program_id", "harbor_id", "award_id"]).reset_index(drop=True)
 
 
 def harbor_table(
@@ -681,13 +720,20 @@ def run(out_dir: Path | None = None) -> dict:
         big["amount_nominal"] = pd.to_numeric(big["amount_nominal"], errors="coerce")
         big["harbor_kw_flag"] = cm._bool(big["harbor_kw_flag"])
         aw = aw[~aw["program_id"].isin(AGENCY_LIST_PROGRAMS)]
-        aw = pd.concat([aw, big[[c for c in big.columns if c in aw.columns]]], ignore_index=True)
+        keep = [
+            c for c in big.columns if c in aw.columns or c in ("harbor_id_assigned", "big_tier")
+        ]
+        aw = pd.concat([aw, big[keep]], ignore_index=True)
     if SUBAPP_PATH.exists():
         sa = pd.read_csv(SUBAPP_PATH, dtype=str, low_memory=False)
         counties = set(uni["county_fips"])
         aw = pd.concat([aw, subapplicant_awards(sa, counties)], ignore_index=True)
     pairs = candidate_pairs(aw, cw, uni)
+    core = dict(zip(uni["harbor_id"], uni["core"].astype(str).str.lower() == "true"))
+    pairs["core"] = pairs["harbor_id"].map(core)
     pairs.to_csv(out_dir / "candidate_pairs.csv", index=False)
+    queue = review_queue(pairs)
+    queue.to_csv(out_dir / "review_queue.csv", index=False)
     govwide_rows(cw).to_csv(out_dir / "govwide_crosswalk_rows.csv", index=False)
     main = pairs[~pairs["program_id"].isin(EXCLUDED_FROM_TOTALS | ROBUSTNESS_ONLY)]
     ht = harbor_table(main, uni)
@@ -715,6 +761,12 @@ def run(out_dir: Path | None = None) -> dict:
         "awards_in_universe": len(aw),
         "pairs": len(pairs),
         "by_kind": pairs["kind"].value_counts().to_dict(),
+        "review_queue": {
+            "pairs_core_plus_added": len(queue),
+            "awards_core_plus_added": int(queue["award_id"].nunique()),
+            "pairs_core": int(queue["core"].sum()),
+            "awards_core": int(queue.loc[queue["core"], "award_id"].nunique()),
+        },
         "share_core": share_with_candidate(ht).to_dict("records"),
         "strict_by_group": sbg.to_dict("records"),
         "concentration": conc.to_dict("records"),
