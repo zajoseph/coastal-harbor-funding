@@ -48,7 +48,8 @@ TRANSACTIONS_ENDPOINT = "/api/v2/download/transactions/"
 SOURCE_ID = "usaspending"
 LICENSE_NOTE = "U.S. federal spending data from USAspending.gov; terms of use not checked"
 DEFAULT_CONFIG = Path(__file__).with_name("usaspending_pilot.toml")
-OUT_SUBDIR = "usaspending_pilot"
+OUT_SUBDIR = "usaspending_pilot"  # default; a config's [output] subdir overrides it
+DEFAULT_TASK = "T1.1"
 
 STATE_FIPS = {
     "01": "AL",
@@ -118,6 +119,28 @@ RLF_RE = r"revolving loan|\brlf\b"
 ALN_RE = r"\d{2}\.\d{3}"
 STATE_GOV_RE = r"state government|^a$|^a,|,a,|,a$"
 
+# T2.2 fix: award-level business type "A / STATE GOVERNMENT" is set by the awarding
+# agency and is wrong for most port districts and cities (MARAD codes them all "A").
+# A recipient counts as a state government only if it is type A AND its name reads
+# like a state agency AND not like a local government, port, tribe or university.
+STATE_AGENCY_NAME_RE = (
+    r"\bstate of\b|\bstate\b.*\b(department|dept|office|agency|board|commission)\b|"
+    r"\b(department|dept|office|agency|board|commission|division|military)\b"
+)
+LOCAL_NAME_RE = (
+    r"\b(port|ports|city|county|district|town|village|borough|tribe|tribal|nation|"
+    r"university|college|authority|alliance|harbor)\b"
+)
+
+
+def state_gov_flag(name: pd.Series, business_type_state: pd.Series) -> pd.Series:
+    return (
+        business_type_state
+        & text_flag(name, STATE_AGENCY_NAME_RE)
+        & ~text_flag(name, LOCAL_NAME_RE)
+    )
+
+
 DROP_COL_RE = re.compile(r"highly_compensated_officer", re.IGNORECASE)
 
 
@@ -130,6 +153,14 @@ def load_config(path: Path | None = None) -> dict:
         cfg = tomllib.load(f)
     cfg["_path"] = str(path)
     return cfg
+
+
+def out_subdir(cfg: dict) -> str:
+    return cfg.get("output", {}).get("subdir", OUT_SUBDIR)
+
+
+def task_id(cfg: dict) -> str:
+    return cfg.get("output", {}).get("task", DEFAULT_TASK)
 
 
 def load_inventory(path: Path | None = None) -> pd.DataFrame:
@@ -349,7 +380,7 @@ def download(cfg: dict, run_date: str, only: list[str] | None, force: bool, dry_
             continue
         out_dir.mkdir(parents=True, exist_ok=True)
         meta = {
-            "task": "T1.1",
+            "task": task_id(cfg),
             "download": dl["name"],
             "aln": dl["aln"],
             "program_ids": dl["program_ids"],
@@ -396,7 +427,7 @@ def download_zcta(cfg: dict, run_date: str, force: bool, dry_run: bool, session)
                 url,
                 retrieved,
                 {
-                    "task": "T1.1",
+                    "task": task_id(cfg),
                     "file": rel(dest),
                     "rows": n,
                     "delimiter": "|",
@@ -476,7 +507,12 @@ def harbor_regex(inv: pd.DataFrame, program_id: str) -> str | None:
     if rule.lower().startswith("all"):
         return None
     m = re.search(r"\(([^()]*\|[^()]*)\)", rule)
-    return m.group(1) if m else ""
+    if m:
+        return m.group(1)
+    # Unparenthesised form, e.g. raise_build_tiger "...; keyword regex: harbor|port|...".
+    # Before 2026-12-02 this form returned "", so RAISE rows were never keyword-flagged.
+    m = re.search(r"keyword regex:\s*([^;()]*\|[^;()]*)", rule)
+    return m.group(1).strip() if m else ""
 
 
 def load_counties(cfg: dict) -> pd.DataFrame:
@@ -547,6 +583,7 @@ def classify(
     inv: pd.DataFrame,
     fain: pd.Series | None = None,
     fon: pd.Series | None = None,
+    dl: dict | None = None,
 ) -> pd.DataFrame:
     """Add program_id, program_basis, earmark and harbor flags. Never drops rows.
 
@@ -570,6 +607,29 @@ def classify(
         out["program_basis"] = "fon:" + fam
         other = fam.isin(["DOT BUILD", "DOT INFRA", "other"]) | amhp
         out.loc[other, "program_id"] = "other_20823"
+        # T2.2: early PIDP rounds often carry the FR NOFO number or the award ID
+        # itself as the FON (or none). The MARAD award ID identifies the round:
+        # 693JF7204xxxx = FY2019 round (announced 2020-02-14), 693JF7214xxxx = FY2020
+        # round (2020-10-15); checked against MARAD's award lists. DTMA1G10xxx are
+        # MARAD-administered TIGER I (ARRA) grants. 693JF72xR = Marine Highway NOFOs.
+        f_up = fain.str.upper().str.replace(r"[^A-Z0-9]", "", regex=True)
+        loose = fam.isin(["other", "blank"]) & ~amhp
+        rnd = f_up.str.extract(r"^693JF72([01])4")[0]
+        early = loose & rnd.notna()
+        out.loc[early, "program_id"] = "pidp"
+        out.loc[early, "program_basis"] = (
+            "fain:PIDP FY20"
+            + (19 + rnd.astype(float)).astype("Int64").astype(str).str[-2:]
+            + " round"
+        )
+        pidp_text = loose & ~early & text_flag(text, r"\bpidp\b|port infrastructure development")
+        out.loc[pidp_text, ["program_id", "program_basis"]] = ["pidp", "text:PIDP"]
+        tiger1 = f_up.str.startswith("DTMA1G10")
+        out.loc[tiger1, ["program_id", "program_basis"]] = ["raise_build_tiger", "fain:TIGER I"]
+        mh = loose & fon.str.upper().str.replace(r"[^A-Z0-9]", "", regex=True).str.match(
+            r"^693JF72\dR"
+        )
+        out.loc[mh & ~pidp_text, "program_basis"] = "fon:Marine Highway NOFO (assumed)"
         out.loc[amhp, "program_basis"] = "text:AMHP"
         out.loc[cpf, ["program_id", "program_basis"]] = ["pidp_cpf", "text:CPF"]
         out["earmark_candidate_year"] = fy >= cpf_start
@@ -599,9 +659,32 @@ def classify(
         out["earmark_candidate_year"] = (rnd >= cpf_start).fillna(False)
         out["earmark_flag"] = pdm_cpf
     else:
-        pid = {"11.300": "eda_public_works", "11.307": "eda_eaa"}.get(aln, f"aln_{aln}")
+        dl = dl or {}
+        pid = dl.get("program_id") or {"11.300": "eda_public_works", "11.307": "eda_eaa"}.get(
+            aln, f"aln_{aln}"
+        )
         out["program_id"] = pid
         out["program_basis"] = "aln"
+        fon_map = dl.get("fon_programs") or {}
+        if fon_map:
+            key = fon.str.upper().str.replace(r"[^A-Z0-9]", "", regex=True)
+            norm_map = {_norm_fon(k): v for k, v in fon_map.items()}
+            hit = key.map(norm_map)
+            out["program_id"] = hit.fillna(dl.get("fon_default", pid))
+            out["program_basis"] = "fon:" + fon.where(fon != "", "blank")
+            review_rx = dl.get("fon_review_text")
+            out["fon_review"] = hit.isna() & text_flag(text, review_rx) if review_rx else False
+        # Award-level program assignments (FAIN -> program_id) for records whose FON is
+        # blank or unlisted but whose competition is confirmed from an agency list.
+        award_map = dl.get("award_programs") or {}
+        if award_map and fain is not None:
+            fa = fain.reindex(out.index).fillna("")
+            hit_a = fa.map(award_map)
+            m = hit_a.notna()
+            out.loc[m, "program_id"] = hit_a[m]
+            out.loc[m, "program_basis"] = "award_id:" + fa[m]
+            if "fon_review" in out:
+                out.loc[m, "fon_review"] = False
         out["earmark_candidate_year"] = False
         out["earmark_flag"] = cpf
         out["eda_rlf_flag"] = text_flag(text, RLF_RE)
@@ -620,6 +703,10 @@ def classify(
         else:
             out.loc[m, "harbor_rule"] = "no rule in inventory"
     return out
+
+
+def _norm_fon(f: str) -> str:
+    return re.sub(r"[^A-Z0-9]", "", f.upper())
 
 
 def whole_words(rx: str) -> str:
@@ -675,6 +762,7 @@ def process_prime(
     cfg: dict,
     inv: pd.DataFrame,
     counties: set[str],
+    dl: dict | None = None,
 ) -> pd.DataFrame:
     """level = 'award' (PrimeAwardSummaries) or 'transaction' (PrimeTransactions)."""
     if df.empty:
@@ -725,6 +813,7 @@ def process_prime(
         inv,
         fain=col(df, "award_id_fain"),
         fon=col(df, "funding_opportunity_number"),
+        dl=dl,
     )
 
     out = pd.DataFrame(index=df.index)
@@ -735,9 +824,12 @@ def process_prime(
     out[amount_name] = amount
     out["has_uei"] = col(df, "recipient_uei") != ""
     out["has_duns"] = col(df, "recipient_duns") != ""
-    out["recipient_is_state_gov"] = text_flag(
+    out["recipient_business_type_state"] = text_flag(
         col(df, "business_types_description"), r"state government"
     ) | text_flag(col(df, "business_types_code"), STATE_GOV_RE)
+    out["recipient_is_state_gov"] = state_gov_flag(
+        col(df, "recipient_name"), out["recipient_business_type_state"]
+    )
     state_level = aln in set(cfg["geography"].get("state_level_primes", []))
     out["state_level_prime"] = state_level
     res = pd.concat([out, g, c, df], axis=1)
@@ -758,6 +850,7 @@ def process_subawards(
     counties: set[str],
     zc: pd.DataFrame,
     prime_fon: dict | None = None,
+    dl: dict | None = None,
 ) -> pd.DataFrame:
     """prime_fon maps prime_award_unique_key -> funding opportunity number (subaward files lack it)."""
     if df.empty:
@@ -793,7 +886,7 @@ def process_subawards(
         + col(df, "subaward_description")
     )
     fon = col(df, "prime_award_unique_key").map(prime_fon or {}).fillna("")
-    c = classify(df, aln, fy, text, inv, fain=col(df, "prime_award_fain"), fon=fon)
+    c = classify(df, aln, fy, text, inv, fain=col(df, "prime_award_fain"), fon=fon, dl=dl)
 
     out = pd.DataFrame(index=df.index)
     out["aln"] = aln
@@ -811,6 +904,69 @@ def process_subawards(
     return res[res["in_states"] | res["in_coastal_county"]].reset_index(drop=True)
 
 
+# --------------------------------------------------------------------------- record corrections
+
+CORRECTIONS_PATH = config.REFERENCE_DIR / "award_record_corrections.csv"
+# Logical field names in award_record_corrections.csv -> raw USAspending columns.
+# A correction is applied to every listed column present in the file being read.
+CORRECTION_FIELDS: dict[str, list[str]] = {
+    "description": ["prime_award_base_transaction_description", "transaction_description"],
+    "pop_city": ["primary_place_of_performance_city_name"],
+    "pop_county_name": ["primary_place_of_performance_county_name"],
+    "pop_county_fips": [
+        "prime_award_summary_place_of_performance_county_fips_code",
+        "prime_award_transaction_place_of_performance_county_fips_code",
+    ],
+    "pop_zip": ["primary_place_of_performance_zip_4"],
+    "pop_code": ["primary_place_of_performance_code"],
+}
+
+
+def load_corrections(path: Path | None = None) -> pd.DataFrame:
+    path = Path(path) if path else CORRECTIONS_PATH
+    if not path.exists():
+        return pd.DataFrame(columns=["award_id", "field", "old_value", "new_value"])
+    return pd.read_csv(path, dtype=str, keep_default_na=False)
+
+
+def apply_record_corrections(
+    df: pd.DataFrame, corrections: pd.DataFrame, kind: str, key: str = "award_id_fain"
+) -> tuple[pd.DataFrame, list[dict]]:
+    """Apply documented field corrections to raw rows (by FAIN), before any derivation.
+
+    ``old_value`` is a guard: a row is changed only if its current value starts with
+    ``old_value`` (case-insensitive, whitespace-trimmed). Rows that fail the guard are
+    left alone and reported, so a later USAspending fix or a stale correction is visible.
+    Raw files on disk are never modified.
+    """
+    log: list[dict] = []
+    if df.empty or corrections.empty or key not in df:
+        return df, log
+    df = df.copy()
+    for c in corrections.itertuples(index=False):
+        rows = df[key] == c.award_id
+        if not rows.any():
+            continue
+        cols = [x for x in CORRECTION_FIELDS.get(c.field, [c.field]) if x in df.columns]
+        for colname in cols:
+            cur = df.loc[rows, colname].fillna("").astype(str)
+            ok = cur.str.strip().str.upper().str.startswith(c.old_value.strip().upper())
+            idx = cur.index[ok]
+            df.loc[idx, colname] = c.new_value
+            log.append(
+                {
+                    "kind": kind,
+                    "award_id": c.award_id,
+                    "field": c.field,
+                    "column": colname,
+                    "rows_matched": int(rows.sum()),
+                    "rows_changed": int(ok.sum()),
+                    "rows_guard_failed": int((~ok).sum()),
+                }
+            )
+    return df, log
+
+
 def process(cfg: dict, run_date: str | None) -> dict:
     inv = load_inventory()
     if "pidp_cpf" not in inv.index:
@@ -823,7 +979,7 @@ def process(cfg: dict, run_date: str | None) -> dict:
     raw_parent = config.RAW_DIR / SOURCE_ID
     run_dir = raw_parent / run_date if run_date else latest_date_dir(raw_parent)
     zc = load_zcta_county(run_dir.name)
-    out_dir = config.PROCESSED_DIR / OUT_SUBDIR
+    out_dir = config.PROCESSED_DIR / out_subdir(cfg)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     frames = {"prime_awards": [], "prime_transactions": [], "subawards": []}
@@ -832,7 +988,9 @@ def process(cfg: dict, run_date: str | None) -> dict:
         "processed_utc": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
         "config": rel(Path(cfg["_path"])),
         "downloads": {},
+        "record_corrections": [],
     }
+    corrections = load_corrections()
     for dl in cfg["downloads"]:
         dl_dir = run_dir / dl["name"]
         if not dl_dir.exists():
@@ -842,8 +1000,24 @@ def process(cfg: dict, run_date: str | None) -> dict:
         a_raw = read_kind(dl_dir, "PrimeAwardSummaries")
         t_raw = read_kind(dl_dir, "PrimeTransactions")
         s_raw = read_kind(dl_dir, "Subawards")
-        a = process_prime(a_raw, "award", dl["aln"], window, cfg, inv, counties)
-        t = process_prime(t_raw, "transaction", dl["aln"], window, cfg, inv, counties)
+        # Documented record corrections (data/reference/award_record_corrections.csv).
+        a_src, t_src = a_raw.attrs.get("source_files", []), t_raw.attrs.get("source_files", [])
+        a_raw, a_log = apply_record_corrections(a_raw, corrections, "prime_awards")
+        t_raw, t_log = apply_record_corrections(t_raw, corrections, "prime_transactions")
+        # Subawards: only the prime's base description is carried (keyed on the prime FAIN);
+        # the subaward's own place of performance is the subrecipient's, not corrected here.
+        s_src = s_raw.attrs.get("source_files", [])
+        s_raw, s_log = apply_record_corrections(
+            s_raw,
+            corrections[corrections["field"] == "description"],
+            "subawards",
+            "prime_award_fain",
+        )
+        a_raw.attrs["source_files"], t_raw.attrs["source_files"] = a_src, t_src
+        s_raw.attrs["source_files"] = s_src
+        log["record_corrections"] += [{"download": dl["name"], **x} for x in a_log + t_log + s_log]
+        a = process_prime(a_raw, "award", dl["aln"], window, cfg, inv, counties, dl)
+        t = process_prime(t_raw, "transaction", dl["aln"], window, cfg, inv, counties, dl)
         prime_fon = (
             dict(
                 zip(
@@ -854,7 +1028,7 @@ def process(cfg: dict, run_date: str | None) -> dict:
             if {"assistance_award_unique_key", "funding_opportunity_number"} <= set(a_raw.columns)
             else {}
         )
-        s = process_subawards(s_raw, dl["aln"], window, cfg, inv, counties, zc, prime_fon)
+        s = process_subawards(s_raw, dl["aln"], window, cfg, inv, counties, zc, prime_fon, dl)
         frames["prime_awards"].append(a)
         frames["prime_transactions"].append(t)
         frames["subawards"].append(s)

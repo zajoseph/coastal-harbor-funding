@@ -1,0 +1,126 @@
+# T2.2 competitive grants: every USAspending-sourced competitive program in
+# data/reference/program_inventory.csv (channel = competitive), FY2010-2026,
+# national downloads; the 42 coastal counties are applied in `process`.
+#
+#   uv run python -m harborfund.ingest.usaspending download --config src/harborfund/ingest/usaspending_competitive.toml
+#   uv run python -m harborfund.ingest.usaspending process  --config src/harborfund/ingest/usaspending_competitive.toml
+#
+# BRIC/PDM come from OpenFEMA (harborfund.ingest.openfema) and FWS BIG / NFWF NCRF
+# from agency lists (harborfund.ingest.agency_lists); the 97.047 and 15.622 USAspending
+# pulls below are cross-checks and subaward sources, not the award list of record.
+
+[output]
+task = "T2.2"
+subdir = "usaspending_competitive"   # data/processed/<subdir>/
+
+[pull]
+fy_start = 2010
+fy_end = 2026
+award_type_codes = ["02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "-1"]
+poll_seconds = 20
+max_wait_minutes = 120
+
+# `program_id`: default inventory row for every award in the download.
+# `fon_programs`: funding-opportunity numbers that set another row (exact match after
+#   upper-casing and removing non-alphanumerics); everything else gets `fon_default`.
+# 20.823 and 97.047 keep their dedicated classifiers (FON family; FEMA award ID).
+
+[[downloads]]
+name = "aln_20.823"
+aln = "20.823"
+program_ids = ["pidp", "pidp_cpf"]
+fy_start = 2010
+
+[[downloads]]
+# TIGER I (ARRA 2009, "Supplemental Discretionary Grants"). ALN 20.932 is the
+# working assumption checked by this pull (T2.2 kickoff gap fix).
+name = "aln_20.932"
+aln = "20.932"
+program_ids = ["raise_build_tiger"]
+program_id = "raise_build_tiger"
+fy_start = 2010
+
+[[downloads]]
+name = "aln_20.933"
+aln = "20.933"
+program_ids = ["raise_build_tiger"]
+program_id = "raise_build_tiger"
+
+[[downloads]]
+name = "aln_20.934"
+aln = "20.934"
+program_ids = ["infra"]
+program_id = "infra"
+
+[[downloads]]
+name = "aln_11.300"
+aln = "11.300"
+program_ids = ["eda_public_works"]
+program_id = "eda_public_works"
+
+[[downloads]]
+name = "aln_11.307"
+aln = "11.307"
+program_ids = ["eda_eaa"]
+program_id = "eda_eaa"
+
+[[downloads]]
+# 11.473 also carries unrelated OCM programs; only the resilience FONs count.
+# FY2016/FY2017 FONs are not named in the inventory: rows with "resilien" in the
+# text and an unlisted FON are flagged (`fon_review`) for the notebook to resolve.
+name = "aln_11.473"
+aln = "11.473"
+program_ids = ["noaa_ocm_resilience"]
+program_id = "noaa_ocm_resilience"
+fy_start = 2010
+fon_default = "other_11473"
+fon_review_text = "resilien"
+[downloads.fon_programs]
+"NOAA-NOS-CSC-2014-2003982" = "noaa_ocm_resilience"
+"NOAA-NOS-OCM-2015-2004324" = "noaa_ocm_resilience"
+"NOAA-NOS-OCM-2023-2008068" = "noaa_ocm_resilience"
+# Blank-FON awards confirmed on NOAA's 2015-16 Regional Coastal Resilience Grants list
+# (https://coast.noaa.gov/resilience-grant/projects, opened 2026-12-01).
+[downloads.award_programs]
+"NA16NOS4730009" = "noaa_ocm_resilience"  # University of San Diego, Connecting the Dots, $689,850
+"NA16NOS4730015" = "noaa_ocm_resilience"  # Washington Sea Grant (UW), risk communication, $879,255
+
+[[downloads]]
+name = "aln_11.417"
+aln = "11.417"
+program_ids = ["sea_grant"]
+program_id = "sea_grant"
+
+[[downloads]]
+name = "aln_15.622"
+aln = "15.622"
+program_ids = ["fws_big"]
+program_id = "fws_big"
+
+[[downloads]]
+name = "aln_66.051"
+aln = "66.051"
+program_ids = ["epa_clean_ports"]
+program_id = "epa_clean_ports"
+fy_start = 2024
+
+[[downloads]]
+name = "aln_97.056"
+aln = "97.056"
+program_ids = ["fema_psgp"]
+program_id = "fema_psgp"
+
+[[downloads]]
+name = "aln_97.047"
+aln = "97.047"
+program_ids = ["pdm_competitive", "bric", "pdm_cpf"]
+fy_start = 2010
+
+[geography]
+states = ["CA", "OR", "WA"]
+counties_csv = "data/reference/coastal_counties.csv"
+# BRIC/PDM and BIG primes go to states; keep state-government primes at state level.
+state_level_primes = ["97.047", "15.622"]
+
+[zcta_county]
+url = "https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt"

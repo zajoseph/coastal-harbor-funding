@@ -182,6 +182,7 @@ def test_process_end_to_end(tmp_path, monkeypatch, cfg):
                 "award_base_action_date_fiscal_year": "2021",
                 "total_obligated_amount": "1000000",
                 "recipient_uei": "UEI1",
+                "recipient_name": "CALIFORNIA GOVERNOR'S OFFICE OF EMERGENCY SERVICES",
                 "recipient_state_code": "CA",
                 "prime_award_summary_recipient_state_fips_code": "06",
                 "prime_award_summary_recipient_county_fips_code": "067",
@@ -250,3 +251,131 @@ def test_process_end_to_end(tmp_path, monkeypatch, cfg):
         ]
         == 1
     )
+
+
+# --- T2.2 competitive config -------------------------------------------------
+
+COMPETITIVE = config.ROOT / "src/harborfund/ingest/usaspending_competitive.toml"
+
+
+def test_competitive_config_covers_inventory():
+    """Every competitive inventory row sourced from USAspending has a download."""
+    cfg = us.load_config(COMPETITIVE)
+    inv = us.load_inventory()
+    want = set(
+        inv.loc[
+            (inv["channel"] == "competitive")
+            & (inv["award_data_source"] == "usaspending_assistance"),
+            "program_id",
+        ]
+    )
+    have = {p for d in cfg["downloads"] for p in d["program_ids"]}
+    assert want <= have
+    assert us.out_subdir(cfg) == "usaspending_competitive"
+    assert us.task_id(cfg) == "T2.2"
+    assert us.out_subdir(us.load_config()) == "usaspending_pilot"
+
+
+def test_classify_fon_programs(inv):
+    dl = {
+        "program_id": "noaa_ocm_resilience",
+        "fon_default": "other_11473",
+        "fon_review_text": "resilien",
+        "fon_programs": {"NOAA-NOS-OCM-2015-2004324": "noaa_ocm_resilience"},
+    }
+    df = pd.DataFrame(index=range(3))
+    fon = pd.Series(["noaa-nos-ocm-2015-2004324", "NOAA-NOS-OCM-2016-9", ""])
+    text = pd.Series(["x", "coastal resilience grants", "B-WET"])
+    c = us.classify(df, "11.473", pd.Series([2015, 2016, 2017]), text, inv, fon=fon, dl=dl)
+    assert c["program_id"].tolist() == ["noaa_ocm_resilience", "other_11473", "other_11473"]
+    assert c["fon_review"].tolist() == [False, True, False]
+
+
+def test_classify_default_program_from_config(inv):
+    df = pd.DataFrame(index=range(1))
+    c = us.classify(
+        df, "20.934", pd.Series([2020]), pd.Series(["x"]), inv, dl={"program_id": "infra"}
+    )
+    assert c["program_id"].tolist() == ["infra"]
+
+
+def test_classify_20823_award_id_rounds(inv):
+    """Early PIDP rounds identified by MARAD award ID when the FON is loose (T2.2)."""
+    fain = pd.Series(["693JF72040022", "693JF72140018", "DTMA1G10007", "693JF72150003"])
+    fon = pd.Series(["693JF72040022", "", "", "693JF72150003"])
+    text = pd.Series(["berth", "terminal 5", "green trade corridor", "ballast water"])
+    df = pd.DataFrame(index=fain.index)
+    c = us.classify(df, "20.823", pd.Series([2021] * 4), text, inv, fain=fain, fon=fon)
+    assert c["program_id"].tolist() == ["pidp", "pidp", "raise_build_tiger", "other_20823"]
+    assert c["program_basis"].tolist()[:2] == ["fain:PIDP FY2019 round", "fain:PIDP FY2020 round"]
+
+
+def test_state_gov_flag():
+    names = pd.Series(
+        [
+            "PORT OF BELLINGHAM",
+            "CITY OF LONG BEACH",
+            "PORT DEPARTMENT OF THE CITY OF OAKLAND",
+            "OREGON MILITARY DEPARTMENT",
+            "CALIFORNIA GOVERNOR'S OFFICE OF EMERGENCY SERVICES",
+            "WASHINGTON STATE RECREATION AND CONSERVATION OFFICE",
+            "OREGON STATE MARINE BOARD",
+            "WASHINGTON STATE UNIVERSITY",
+            "DEPARTMENT OF TRANSPORTATION CALIFORNIA",
+        ]
+    )
+    typ = pd.Series([True] * len(names))
+    assert us.state_gov_flag(names, typ).tolist() == [
+        False,
+        False,
+        False,
+        True,
+        True,
+        True,
+        True,
+        False,
+        True,
+    ]
+    assert not us.state_gov_flag(names[3:4], pd.Series([False], index=[3])).any()
+
+
+def test_apply_record_corrections_guarded():
+    import pandas as pd
+
+    from harborfund.ingest import usaspending as us
+
+    raw = pd.DataFrame(
+        {
+            "award_id_fain": ["A1", "A1", "B2"],
+            "transaction_description": ["WRONG TEXT copied", "right text already", "other"],
+            "primary_place_of_performance_city_name": ["ABERDEEN", "ABERDEEN", "X"],
+        }
+    )
+    corr = pd.DataFrame(
+        {
+            "award_id": ["A1", "A1"],
+            "field": ["description", "pop_city"],
+            "old_value": ["wrong text", "ABERDEEN"],
+            "new_value": ["FIXED", "TACOMA"],
+        }
+    )
+    out, log = us.apply_record_corrections(raw, corr, "prime_transactions")
+    assert out["transaction_description"].tolist() == ["FIXED", "right text already", "other"]
+    assert out["primary_place_of_performance_city_name"].tolist() == ["TACOMA", "TACOMA", "X"]
+    assert raw["transaction_description"].iloc[0] == "WRONG TEXT copied"  # input untouched
+    d = {x["field"]: x for x in log}
+    assert d["description"]["rows_guard_failed"] == 1
+
+
+def test_harbor_regex_unparenthesised_form():
+    import pandas as pd
+
+    from harborfund.ingest import usaspending as us
+
+    inv = pd.DataFrame(
+        {"harbor_relevance_filter": ["keep ports; keyword regex: harbor|port|wharf"]},
+        index=["raise_build_tiger"],
+    )
+    assert us.harbor_regex(inv, "raise_build_tiger") == "harbor|port|wharf"
+    assert us.harbor_regex(us.load_inventory(), "raise_build_tiger").startswith("harbor|port")
+    assert us.harbor_regex(us.load_inventory(), "infra") == ""
