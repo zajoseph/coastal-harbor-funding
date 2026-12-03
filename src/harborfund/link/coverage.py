@@ -17,6 +17,7 @@ than one harbor):
   match to any harbor.
 - ``big_facility``: an FWS BIG award whose facility was assigned to the harbor by name
   under the site rule (fws_big_facilities.csv, T2.2 part 2). Counted in broad, not strict.
+  Where the subrecipient UEI matches the same harbor, the entity kind is kept instead.
 
 Coverage measures (T2.2 kickoff):
 
@@ -290,12 +291,22 @@ def candidate_pairs(awards: pd.DataFrame, cw: pd.DataFrame, universe: pd.DataFra
     # county-wide keyword pairs and any subrecipient-UEI match. "none" = no harbor.
     if "harbor_id_assigned" in awards:
         asg = awards[awards["harbor_id_assigned"].notna() & (awards["harbor_id_assigned"] != "")]
-        pairs = pairs[~pairs["award_row"].isin(asg["award_row"])]
-        big_pairs = [
-            {"award_row": r, "harbor_id": hid, "kind": "big_facility"}
+        want = {
+            (r, hid)
             for r, v in zip(asg["award_row"], asg["harbor_id_assigned"])
             for hid in str(v).split(";")
             if hid not in ("none", "unlocated")
+        }
+        # Keep an entity pair (subrecipient UEI) only where it agrees with the assignment,
+        # so strict keeps its meaning; drop county-wide keyword pairs of assigned rows.
+        keyed = list(zip(pairs["award_row"], pairs["harbor_id"]))
+        is_asg = pairs["award_row"].isin(asg["award_row"])
+        agree = pd.Series([k in want for k in keyed], index=pairs.index, dtype=bool)
+        keep = ~is_asg | (agree & (pairs["kind"] != "kw_only"))
+        pairs = pairs[keep]
+        have = set(zip(pairs["award_row"], pairs["harbor_id"]))
+        big_pairs = [
+            {"award_row": r, "harbor_id": h, "kind": "big_facility"} for r, h in sorted(want - have)
         ]
         pairs = pd.concat([pairs, pd.DataFrame(big_pairs)], ignore_index=True)
     out = pairs.merge(awards, on="award_row", how="left")

@@ -222,6 +222,11 @@ def test_big_facility_assignment_replaces_county_pairs():
     got = set(zip(pairs["award_id"], pairs["harbor_id"], pairs["kind"]))
     assert got == {("B1", "H1", "big_facility")}
     assert not pairs["strict"].any()
+    # Same subrecipient match, assignment agrees: entity_pass kept (strict).
+    aw["harbor_id_assigned"] = ["H1", "none", "H1"]
+    pairs = cv.candidate_pairs(aw, _cw(), _uni())
+    got = set(zip(pairs["award_id"], pairs["harbor_id"], pairs["kind"]))
+    assert got == {("B1", "H1", "big_facility"), ("B3", "H1", "entity_pass")}
 
 
 def test_department_wide_parks_uei_is_government_wide():
