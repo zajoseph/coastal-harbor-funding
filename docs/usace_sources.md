@@ -50,7 +50,23 @@ Reading: DIS shows dredging where USACE dredges every year (Oregon bar channels,
 
 ## 4. Budget sources in detail
 
-*(In progress: FY2010 coverage, Press Book format, and appropriations-act tables.)*
+**What exists, by year** (USACE digital library collection p16021coll6, title search through its API, 2026-12-03):
+
+| Document | Years found | What each row gives |
+| --- | --- | --- |
+| Work plan, O&M | FY2011, FY2013–FY2026 (FY2012 not found by title; FY2010 none) | Project; budget request; explanatory-statement amount; additional work-plan amount with a numbered "line item of additional funding"; **total allocation**; work summary |
+| Work plan, Construction | FY2011–FY2026 (same caveat) | Same columns. CAP sections appear as **national program lines** only (FY2024: "CAP - SECTION 107 NAVIGATION PROGRAM" $1,500,000, plus named items such as Port of Duluth) |
+| Budget justification sheets | FY2008–FY2027 | Narrative per **budgeted** project with prior-year allocations (to be confirmed on a Pacific sheet); the route to FY2010 allocations for budgeted projects |
+| Press Book | FY2021–FY2027 linked on the budget page; earlier years not found by title search | Budget request by project and account |
+| IIJA, DRSAA and other supplemental spend plans | FY2022+ (BBA 2018 and DRA 2019 earlier) | Project allocations of supplemental money; must be added or the FY2022–26 totals are short (IIJA gave USACE O&M money for harbors) |
+
+**Assessment.**
+- **Work plans measure what H2 needs:** money the agency allocated to each harbor's federal project in a fiscal year, including Congress's additions and the Corps's own discretionary "additional funding" (the column that best shows USACE choosing between harbors). They also capture jetty, breakwater and survey work at small harbors: Port San Luis's FY2024 $763,000 is for structure surveys and eelgrass mitigation, and DIS has nothing for it.
+- **Limits:** (a) PDF tables only; parsing is real work (OCR shouldn't be needed for FY2011+ born-digital files, not yet checked for the earliest); (b) statewide lines ("PROJECT CONDITION SURVEYS, CA", "INSPECTION OF COMPLETED WORKS") aren't split by harbor; (c) a few projects span harbors (e.g. "Los Angeles - Long Beach Harbors" has two rows in FY2024; the second carries line item 3, which Port Hueneme's row describes as donor and energy-transfer port activities); (d) allocations aren't outlays, and funds can be reprogrammed during the year; (e) the meaning of the numbered additional-funding line items is in each PDF's footnotes, which the cut-off text didn't reach.
+- **FY2010:** no work plan (the last earmark year). Options: the FY2010 Energy and Water conference report project tables (Congress's allocation, earmarks included, which overlaps T2.4), or the "FY2010 allocation" columns in the FY2011/FY2012 justification sheets (budgeted projects only). I'd use the conference tables and flag earmarked lines for T2.4.
+- **Appropriations-act tables:** from FY2012 on, the explanatory statements list only projects in the President's budget plus unnamed "additional funding" pots that the work plan then allocates, so the work plan, not the act, is the complete project-level record. From FY2022, Community Project Funding items in USACE accounts appear in the explanatory statement and in the work plans; they belong to T2.4 and need flagging so they aren't counted twice.
+
+**Recommendation.** Main source: **O&M + Construction work plans FY2011–FY2026, plus FY2010 conference tables, plus supplemental spend plans**, at federal-project level, mapped to harbors by the site rule. Cross-check: **DIS jobs FY2010–FY2026** (dredging done, cost and cubic yards) and USAspending contracts. Reasons: (1) allocation is the decision H2 models; DIS cost is an outcome of that decision mixed with contract prices; (2) the work plans cover non-dredging O&M, which is most of the federal money at several small harbors; (3) DIS is retired and GAO-15-810 found its cost totals unreliable; (4) the work plans run through FY2026 on one consistent layout. Main cost of the switch: PDF parsing for 16 years × 2 accounts, and harbor matching on project names (similar effort to DIS name matching).
 
 ## 5. Emerging-harbor minimum (verified statute)
 
@@ -59,7 +75,7 @@ Reading: DIS shows dredging where USACE dredges every year (Oregon bar channels,
 - **WRDA 2020 §102(a)** (Pub. L. 116-260, div. AA, title I, §102(a), 134 Stat. 2618; codified as a note to 33 U.S.C. 2238): of the funds made available under §2238 (including HMTF appropriations), to the extent practicable and to the extent there are identifiable O&M needs, **not less than 15% for emerging harbor projects** (including eligible breakwater and jetty needs), not less than 13% for the Great Lakes Navigation System, 12% for expanded uses at donor and energy-transfer ports, and not less than 17% for commercial strategic seaports; the rest by equitable allocation. Effective **1 October 2022 (FY2023)**. So the plan's "WRDA 2020 §102, ≥15% from FY2023" is correct, with two qualifiers worth carrying into H4: the share applies to HMTF-eligible O&M funds, and only "to the extent practicable" and where there are identifiable needs.
 - Text read on Cornell LII's U.S. Code page for 33 U.S.C. 2238 (statutory note included) and the Justia 2021 U.S. Code PDF; not yet checked against the enrolled Public Law on govinfo.
 
-*(Lists of emerging harbors and their funding: in progress.)*
+- **Lists:** I found **no published USACE list of emerging harbors, and no per-harbor or per-year emerging-harbor funding table**. CRS (IF11645, 2020) reports only that, according to the Corps, annual appropriations had met the emerging-harbor and Great Lakes targets: a compliance statement, not a list. Two places may hold the numbers: the annual HMTF report to Congress (WRDA 2020 §103 requires it to go in with the budget, and WRDA 2024 §1206(a)(4) adds a required explanation of how funding complies with §102) and the biennial O&M needs assessment under §2238(c); neither was found online in this chat. The build should (a) build emerging status from WCSC tonnage (<1,000,000 tons a year) by project, and (b) ask for the HMTF reports FY2023+ (a short FOIA, or the Corps's budget office) to get USACE's own classification. Whether USACE uses the latest year, an average, or project versus port tonnage for the 1M-ton test isn't stated in the statute.
 
 ## 6. WCSC tonnage
 
@@ -72,7 +88,14 @@ Reading: DIS shows dredging where USACE dredges every year (Oregon bar channels,
 
 ## 7. CAP §107
 
-*(In progress.)*
+- **Work plans don't name §107 projects.** The annual Construction work plan carries CAP §107 as one national line held at headquarters (FY2024: $1,500,000), so there's no public per-project, per-year spending series. The DRSAA 2025 supplemental has a separate CAP work plan (as of 14 March 2025).
+- **Public project-level evidence is scattered:**
+  - district public notices and port pages for §107 studies, e.g. Portland District's feasibility reports for the **Port of Newport Commercial Marina** (Yaquina Bay) and **Charleston Marina** (Coos County), both §107;
+  - Community Project Funding / CDS items for named CAP projects in FY2022+ explanatory statements (T2.4's channel: flag only);
+  - DIS, where a §107 project includes dredging (work class "New Work - Construction Dredging"; 37 Pacific new-work records FY2000–26, not yet split by authority);
+  - USAspending contracts (design and construction contracts name the project).
+- **Not found:** a USACE ArcGIS map of CAP projects (the map linked from the 2025 §107 fact sheet is a district-boundary locator, not a project list). CRS (IF12635) notes there's little public data on CAP demand or accomplishments.
+- **Recommendation:** treat §107 as a **presence indicator** (harbor had a §107 study or project in year t, from notices and the sources above) until the FOIA (SPL, SPN, NWP, NWS) returns spending; don't put §107 dollars into the appropriated-channel total from public sources.
 
 ## 8. Caveats
 
