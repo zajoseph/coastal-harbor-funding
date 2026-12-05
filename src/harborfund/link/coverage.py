@@ -18,10 +18,15 @@ than one harbor):
 - ``big_facility``: an FWS BIG award whose facility was assigned to the harbor by name
   under the site rule (fws_big_facilities.csv, T2.2 part 2). Counted in broad, not strict.
   Where the subrecipient UEI matches the same harbor, the entity kind is kept instead.
+- ``ncrf_site``: an NFWF NCRF grant whose project site was assigned to the harbor under the
+  site rule (ncrf_awards.csv ``harbor_id``, T2.2c). Counted in broad, not strict.
+- ``ncrf_name``: an NCRF grant whose recipient name resembles a crosswalk owner of the
+  harbor (ncrf_awards.csv ``owner_name_candidate``). NFWF slates carry no UEI, so this is a
+  **review candidate only**: in the review queue, **not** in broad or strict.
 
 Coverage measures (T2.2 kickoff):
 
-- **broad**: any candidate of any kind;
+- **broad**: any candidate of any kind except ``ncrf_name``;
 - **strict**: ``entity_pass`` **and** the harbor keyword flag (T1.3: 75% precision);
 - **strict (government-wide)**: ``govwide`` (government-wide or parent ID, location agrees)
   **and** the harbor keyword flag: Gate 1's rule for when parent matches enter review
@@ -58,6 +63,10 @@ OUT_DIR = config.PROCESSED_DIR / "coverage_check"
 LA_LB = {"CA-los-angeles-long-beach"}
 # Programs whose USAspending rows are replaced by an agency list (settled 2026-11-17).
 AGENCY_LIST_PROGRAMS = {"fws_big"}
+# Candidate kinds that enter the review queue but no coverage measure (T2.2c).
+NOT_IN_BROAD = {"ncrf_name"}
+# Kind given to a site-rule assignment, by program (default big_facility).
+ASSIGNED_KIND = {"fws_big": "big_facility", "ncrf": "ncrf_site"}
 
 ALL_ROLES = {"owner", "operator", "parent_government", "tenant_operator"}
 # crosswalk_match gains a version with tenant_operator rows (T2.1 handoff item).
@@ -305,10 +314,28 @@ def candidate_pairs(awards: pd.DataFrame, cw: pd.DataFrame, universe: pd.DataFra
         keep = ~is_asg | (agree & (pairs["kind"] != "kw_only"))
         pairs = pairs[keep]
         have = set(zip(pairs["award_row"], pairs["harbor_id"]))
+        prog = dict(zip(awards["award_row"], awards["program_id"]))
         big_pairs = [
-            {"award_row": r, "harbor_id": h, "kind": "big_facility"} for r, h in sorted(want - have)
+            {
+                "award_row": r,
+                "harbor_id": h,
+                "kind": ASSIGNED_KIND.get(prog.get(r), "big_facility"),
+            }
+            for r, h in sorted(want - have)
         ]
         pairs = pd.concat([pairs, pd.DataFrame(big_pairs)], ignore_index=True)
+    # NCRF recipient-name candidates (review only; never an assignment, never in broad).
+    if "ncrf_name_candidate" in awards:
+        nc = awards[awards["ncrf_name_candidate"].fillna("") != ""]
+        have = set(zip(pairs["award_row"], pairs["harbor_id"]))
+        name_pairs = [
+            {"award_row": r, "harbor_id": h, "kind": "ncrf_name"}
+            for r, v in zip(nc["award_row"], nc["ncrf_name_candidate"])
+            for h in str(v).split(";")
+            if h and (r, h) not in have
+        ]
+        if name_pairs:
+            pairs = pd.concat([pairs, pd.DataFrame(name_pairs)], ignore_index=True)
     out = pairs.merge(awards, on="award_row", how="left")
 
     # Pass-through subawards whose prime is a candidate for the same harbor.
@@ -371,7 +398,11 @@ def harbor_table(
         if "strict_govwide" in p
         else pd.DataFrame()
     )
-    br = p.groupby(keys).agg(broad_n=("award_id", "nunique"), broad_usd=("usd", "sum"))
+    br = (
+        p[~p["kind"].isin(NOT_IN_BROAD)]
+        .groupby(keys)
+        .agg(broad_n=("award_id", "nunique"), broad_usd=("usd", "sum"))
+    )
     t = wide.join(br, how="outer").join(st, how="outer")
     if len(sg.columns):
         t = t.join(sg, how="outer")
@@ -683,6 +714,9 @@ def run_record() -> dict:
         USASPENDING_DIR / "prime_awards.csv",
         USASPENDING_DIR / "subawards.csv",
         AGENCY_DIR / "fws_big_awards.csv",
+        AGENCY_DIR / "ncrf_awards.csv",
+        config.REFERENCE_DIR / "fws_big_facilities.csv",
+        config.REFERENCE_DIR / "ncrf_awards.csv",
         SUBAPP_PATH,
         SIZE_PATH,
         *sorted((config.RAW_DIR / "census").glob("*/county_adjacency*.txt")),
@@ -735,6 +769,22 @@ def run(out_dir: Path | None = None) -> dict:
             c for c in big.columns if c in aw.columns or c in ("harbor_id_assigned", "big_tier")
         ]
         aw = pd.concat([aw, big[keep]], ignore_index=True)
+    # NFWF NCRF: hand-built slate table (no USAspending rows; T2.2c).
+    ncrf_path = AGENCY_DIR / "ncrf_awards.csv"
+    if ncrf_path.exists():
+        nc = pd.read_csv(ncrf_path, dtype=str, keep_default_na=False)
+        nc["fy"] = pd.to_numeric(nc["fy"], errors="coerce").astype("Int64")
+        nc["amount_nominal"] = pd.to_numeric(nc["amount_nominal"], errors="coerce")
+        nc["harbor_kw_flag"] = cm._bool(nc["harbor_kw_flag"])
+        for c in ("recipient_county", "pop_county", "uei", "duns", "prime_award_id"):
+            nc[c] = nc[c].replace("", pd.NA)
+        aw = aw[aw["program_id"] != "ncrf"]
+        keep = [
+            c
+            for c in nc.columns
+            if c in aw.columns or c in ("harbor_id_assigned", "ncrf_name_candidate")
+        ]
+        aw = pd.concat([aw, nc[keep]], ignore_index=True)
     if SUBAPP_PATH.exists():
         sa = pd.read_csv(SUBAPP_PATH, dtype=str, low_memory=False)
         counties = set(uni["county_fips"])

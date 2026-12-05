@@ -55,3 +55,27 @@ def test_big_awards_prefers_subawards_and_skips_unlocated():
     assert b["award_source"].tolist() == ["agency_list_sub", "agency_list"]
     assert b["harbor_kw_flag"].all()
     assert b.loc[b["award_source"] == "agency_list", "amount_incomplete"].item()
+
+
+def test_big_awards_uses_fws_amount_when_usaspending_has_none():
+    fac = pd.DataFrame(
+        {
+            "award_id": ["P9", "FWS-T2-2010-CA-X"],
+            "fy": ["2011", "2010"],
+            "tier": ["2", "2"],
+            "state": ["CA", "CA"],
+            "facility": ["Dock Y", "Dock X"],
+            "county_fips": ["06111", "06111"],
+            "fws_amount_nominal": ["500", "700"],
+            "source": ["fws_list"] * 2,
+            "notes": [""] * 2,
+        }
+    )
+    primes = pd.DataFrame(
+        {"aln": ["15.622"], "award_id_fain": ["P9"], "total_obligated_amount": ["-3"]}
+    )
+    subs = pd.DataFrame(columns=["aln", "in_scope", "prime_award_fain"])
+    b = al.big_awards(fac, primes, subs).set_index("award_id")
+    assert b.loc["P9", "amount_nominal"] == 500
+    assert b.loc["FWS-T2-2010-CA-X", "amount_basis"] == "fws_list"
+    assert not b["amount_incomplete"].any()

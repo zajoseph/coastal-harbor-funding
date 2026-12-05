@@ -238,3 +238,26 @@ def test_department_wide_parks_uei_is_government_wide():
         }
     )
     assert list(cv.uei_scope(cw)) == ["government_wide", "harbor_specific"]
+
+
+def test_ncrf_site_and_name_candidates():
+    # N1 assigned to H1 by site rule -> ncrf_site (broad). N2 assigned "none" with a name
+    # candidate H4 -> ncrf_name only: in the queue, not in broad. N3 none, no candidate.
+    rows = [
+        _award("N1", pd.NA, "53009", True, src="agency_list_ncrf"),
+        _award("N2", pd.NA, "53009", True, src="agency_list_ncrf"),
+        _award("N3", pd.NA, "53009", False, src="agency_list_ncrf"),
+    ]
+    aw = pd.DataFrame(rows)
+    aw["program_id"] = "ncrf"
+    aw["harbor_id_assigned"] = ["H1", "none", "none"]
+    aw["ncrf_name_candidate"] = ["", "H4", ""]
+    pairs = cv.candidate_pairs(aw, _cw(), _uni())
+    got = set(zip(pairs["award_id"], pairs["harbor_id"], pairs["kind"]))
+    assert got == {("N1", "H1", "ncrf_site"), ("N2", "H4", "ncrf_name")}
+    assert not pairs["strict"].any()
+    pairs["core"] = pairs["harbor_id"].map({"H1": True, "H4": False})
+    assert len(cv.review_queue(pairs)) == 2
+    ht = cv.harbor_table(pairs, _uni()).set_index("harbor_id")
+    assert ht.loc["H1", "broad_n"] == 1
+    assert ht.loc["H4", "broad_n"] == 0
