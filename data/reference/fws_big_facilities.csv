@@ -1,74 +1,80 @@
-award_id,fy,tier,state,facility,county_fips,harbor_id,harbor_basis,source,notes
-F12AP00033,2012,2,CA,Monterey Breakwater Cove transient dock,06053,CA-monterey,"Breakwater Cove Marina is inside Monterey harbor; inventory names the harbor (Monterey), so any facility in it counts",usaspending_description,FY10 Tier II
-F12AP00035,2012,2,CA,Treasure Island transient docks,06075,none,Treasure Island is outside the named SF facility (Fisherman's Wharf / Pier 45),usaspending_description,FY10 Tier II
-F11AP00969,2013,1,CA,City of Sacramento transient restroom,,none,inland,usaspending_description,inland (Sacramento)
-F12AP00037,2013,2,CA,Harbor Island fuel dock and transient slips,06073,CA-san-diego-bay,"Harbor Island, North San Diego Bay (FWS California release 2011-03-14, https://www.fws.gov/story/2011-03/california-receives-37-million-grant-funds-recreation-boating-projects-us-fish-and); bay complex counts",usaspending_description,"FY11 Tier II; Harbor Island, North San Diego Bay (FWS California release 2011-03-14)"
-F12AP00038,2013,2,CA,Burton Chase Park transient dock (Marina del Rey),06037,CA-marina-del-rey,Burton Chase Park is in Marina del Rey,usaspending_description,FY11 Tier II
-F12AP00143,2013,1,CA,City of Monterey transient dock,06053,CA-monterey,City of Monterey transient dock,usaspending_description,
-F12AP00145,2013,2,CA,San Mateo County Oyster Point guest dock,06081,none,Oyster Point Marina (South San Francisco); CA-pillar-point names Pillar Point Harbor only,usaspending_description,
-F05AP00027,2015,1,CA,City of Avalon dinghy dock and restroom,06037,CA-avalon,City of Avalon facility,usaspending_description,FY05 award; only FY2015 action in window
-F10AP00755,2015,1,CA,Santa Barbara 3B end tie; King Harbor (Redondo) transient dock,06083;06037,CA-santa-barbara;CA-redondo-beach,two facilities (Santa Barbara Harbor 3B end tie; King Harbor); split of dollars not stated,usaspending_description,two facilities
-F10AP00796,2015,2,CA,City of Avalon fuel pier,06037,CA-avalon,City of Avalon fuel pier,usaspending_description,FY09 Tier II
-F13AP00286,2015,2,CA,Rio Vista guest dock,06095,none,"Rio Vista (Solano, Sacramento River)",usaspending_description,Solano County (Sacramento River); no harbor in the universe there
-F11AP00968,2016,1,CA,City of Avalon transient boater restroom,06037,CA-avalon,City of Avalon facility,usaspending_description,
-F11AP01063,2016,2,CA,City of Redondo Beach transient moorings,06037,CA-redondo-beach,King Harbor moorings (City of Redondo Beach),usaspending_description,FY09 Tier II
-F16AP00196,2016,1,CA,City of Newport Beach,06059,CA-newport-beach,"City of Newport Beach; facility not named, city administers Newport Harbor tidelands",usaspending_description,
-F16AP00197,2016,1,CA,Port San Luis,06079,CA-port-san-luis,Port San Luis,usaspending_description,
-F17AP00247,2018,not stated,CA,(no description),,unlocated,facility not named; CA Parks prime with no subaward; see notes,usaspending_description,"$1,349,623 to CA Parks; facility not named; pending FWS FY2017/18 lists"
-F18AP00329,2018,1,CA,City of Avalon,06037,CA-avalon,City of Avalon,usaspending_description,
-F18AP00358,2018,2,CA,City of West Sacramento,,none,inland,usaspending_description,inland (Yolo)
-F19AP00228,2019,1,CA,City of Isleton,,none,inland,usaspending_description,inland (Sacramento)
-F22AP00750,2022,1,CA,King Harbor (City of Redondo Beach),06037,CA-redondo-beach,King Harbor,usaspending_description,
-F22AP01562,2022,1,CA,Avila Pier (Port San Luis Harbor District),06079,CA-port-san-luis,Avila Pier (Port San Luis Harbor District),usaspending_description,
-F22AP03798,2022,2,CA,Treasure Island Clipper Cove transient dock,06075,none,Treasure Island Clipper Cove (outside the named SF facility),usaspending_description,not on FWS FY2022 Tier 2 summaries (check FY2021/23)
-F24AP03177,2024,1,CA,Avalon Harbor Club dinghy dock,06037,CA-avalon,Avalon Harbor,usaspending_description,
-F25AP02538,2025,2,CA,Morro Bay Yacht Club dock replacement,06079,CA-morro-bay,Morro Bay Yacht Club dock on Morro Bay; inventory names the bay,usaspending_description;fws_tier2_fy2025,"FWS FY2025 Tier 2 summaries $439,568"
-F25AP02756,2025,1,CA,Avalon Harbor pleasure pier end float,06037,CA-avalon,Avalon Harbor pleasure pier,usaspending_description,
-FWS-T2-2024-CA-ANGEL,2024,2,CA,Angel Island Ayala Cove boat docks,06041,none,Angel Island (Marin); no harbor in the universe there,fws_tier2_fy2024,"FWS FY2024 Tier 2 summaries, $1,500,000 recommended; no USAspending award yet"
-F13AP00205,2013,1,OR,St Helens courthouse docks,,none,inland,usaspending_description,inland (Columbia County)
-F13AP01061,2013,not stated,OR,Port of Arlington fuel and transient float,,none,inland,usaspending_description,inland
-F11AP00671,2014,not stated,OR,Toledo Depot Slough transient tie-up,41041,none,"Toledo (Port of Toledo, Yaquina River); OR-newport names the Port of Newport commercial marina",usaspending_description,FY07 award
-F11AP00672,2014,not stated,OR,Port of Coos Bay Charleston Marina transient tie-up,41011,OR-charleston,Charleston Marina,usaspending_description,FY10 award
-F14AP00137,2014,1,OR,Port of Arlington utilities,,none,inland,usaspending_description,inland
-F11AP00686,2015,1,OR,BIG Tier 1 FY2011 (unspecified),,none,statewide; facility not named,usaspending_description,facility not named
-F12AP00242,2015,not stated,OR,Port of Brookings Harbor gangway replacement,41015,OR-brookings,Port of Brookings Harbor,usaspending_description,
-F15AP00070,2015,1,OR,Design/permitting/outreach,,none,no facility,usaspending_description,no facility
-F16AP00264,2016,not stated,OR,Sandy Beach debris boom,,none,inland,usaspending_description,inland (Columbia River RM114)
-F17AP00488,2017,1,OR,JJ Collins Park; Westport Park; Chinook Landing,41007,none,"JJ Collins Park, Westport Park (Westport, OR on the Columbia), Chinook Landing: none is an inventory harbor",usaspending_description,three sites; only Westport (Clatsop) coastal
-F18AP00248,2018,1,OR,Education/maintenance,,none,no facility,usaspending_description,no facility
-F19AP00335,2019,1,OR,Chinook Landing dock,,none,inland,usaspending_description,inland (Multnomah)
-F20AP12175,2020,1,OR,Westport (Clatsop County) short-term tie-up dock,41007,none,"Westport, OR (Clatsop County, Columbia River); not OR-astoria or OR-warrenton",usaspending_description,
-F21AP01803,2021,1,OR,Clatsop County Westport tie-up dock phase 2,41007,none,"Westport, OR (Clatsop County, Columbia River)",usaspending_description,
-F22AP03266,2022,1;2,OR,Port of Bandon marina,41011,OR-bandon,Port of Bandon marina,usaspending_description;fws_tier2_fy2022,"FWS FY2022 Tier 2 $704,783 (+ Tier 1 $200,000)"
-F23AP03404,2023,1,OR,Sandy Beach transient tie-up,,none,inland,usaspending_description,inland
-F24AP02932,2024,1,OR,Port of Bandon restroom and shower,41011,OR-bandon,Port of Bandon marina restroom,usaspending_description,
-F13AP00206,2013,1,WA,Port of Camas-Washougal,,none,inland,usaspending_description,inland (Clark)
-F10AP00436,2014,1,WA,Harbour Village Marina (Kenmore),53033,none,Kenmore (Lake Washington); WA-seattle names Fishermen's Terminal,usaspending_description,
-F11AP00706,2014,2,WA,Port of Anacortes Cap Sante Boat Haven,53057,WA-anacortes,Cap Sante Boat Haven,usaspending_description;rco_big_2010,"RCO list (https://rco.wa.gov/wp-content/uploads/2019/06/BIG-Grants-2010.pdf): FY2011 BIG Tier 2, Port of Anacortes $1,447,532"
-F14AP00135,2014,not stated,WA,Port of Willapa Harbor Tokeland Marina,53049,WA-tokeland,Tokeland Marina,usaspending_description,
-F14AP00177,2014,not stated,WA,Columbia Point Marina (Richland),,none,inland,usaspending_description,inland
-F11AP00483,2015,not stated,WA,GIS transient boating database,,none,no facility,usaspending_description,no facility
-F12AP00752,2015,not stated,WA,Narrows Marina (Tacoma),53053,none,Narrows Marina (Tacoma Narrows); WA-add-tacoma names Commencement Bay,usaspending_description,
-F15AP00247,2015,not stated,WA,Grays Harbor Historical Seaport Landing (Aberdeen),53027,none,"Grays Harbor Historical Seaport Landing, Aberdeen; WA-westport names the Westport Marina",usaspending_description,"Aberdeen site (none under the site rule) whichever subrecipient is right; the Port of Benton subaward (Benton County, inland) looks like a reporting error"
-F15AP00248,2015,not stated,WA,Port of Willapa Harbor Tokeland Marina phase 2,53049,WA-tokeland,Tokeland Marina,usaspending_description,
-F15AP00249,2015,not stated,WA,City of Port Angeles transient moorage float,53009,none,City of Port Angeles transient float (city pier); WA-port-angeles names the Port's Boat Haven,usaspending_description,
-F15AP00250,2015,2,WA,Port of Port Townsend Point Hudson jetty,53031,none,"Point Hudson jetty (Point Hudson Marina); harbor_facilities.csv: Point Hudson = none, inventory names Boat Haven",usaspending_description,FWS 2015 release: Point Hudson breakwater
-F16AP00265,2016,not stated,WA,Port of Port Angeles Boat Haven laundry,53009,WA-port-angeles,Port Angeles Boat Haven laundry,usaspending_description,
-F16AP00266,2016,not stated,WA,Port of Poulsbo guest marina,53035,none,Poulsbo,usaspending_description,
-F16AP00267,2017,2,WA,Bainbridge Island Eagle Harbor city dock,53035,none,Eagle Harbor (Bainbridge Island),usaspending_description,FWS 2016 release names Eagle Harbor
-F17AP00489,2017,1,WA,Deer Harbor Marina (Orcas Island),53055,none,Deer Harbor (Orcas Island),usaspending_description,
-F17AP00490,2017,2,WA,Fisherman's Harbor dock walk (Port of Everett),53061,WA-everett,Fisherman's Harbor guest dock walk at the Port of Everett Marina (unverified: assumes Fisherman's Harbor is part of the marina),usaspending_description,
-F17AP00491,2017,not stated,WA,Port of Friday Harbor guest moorage,53055,none,Friday Harbor,usaspending_description,
-F18AP00249,2018,1,WA,Tier 1 multiple projects,,none,Tier 1 multiple; subaward site is Friday Harbor,usaspending_description,sites from subawards
-F19AP00336,2019,1,WA,Van Riper's Resort (Sekiu) and others,53009,none,"subaward sites: Friday Harbor, Des Moines, Van Riper's Resort (Sekiu)",usaspending_description,sites from subawards
-F19AP00337,2019,2,WA,Port of Port Angeles fuel float,53009,WA-port-angeles,Port of Port Angeles fuel float (fuel dock at Boat Haven; unverified),usaspending_description,
-F20AP12072,2020,1,WA,Des Moines guest moorage,53033,none,Des Moines,usaspending_description,
-F20AP12073,2020,2,WA,Port of Poulsbo transient moorage breakwater,53035,none,Poulsbo,usaspending_description,
-F20AP12075,2020,not stated,WA,Port of Friday Harbor shower remodel,53055,none,Friday Harbor,usaspending_description,
-F21AP01804,2021,1,WA,Marina fuel dock renovation (Camas-Washougal),,none,inland,usaspending_description,inland per subaward
-F21AP02851,2021,not stated,WA,Port of Kingston guest restroom,53035,none,Kingston,usaspending_description,
-F21AP02852,2021,not stated,WA,Staff travel,,none,no facility,usaspending_description,no facility
-F21AP03486,2021,2,WA,Port of Bremerton Port Orchard marina breakwater,53035,none,Port Orchard (Port of Bremerton),usaspending_description,
-F22AP01447,2022,not stated,WA,Mason's Resort dock string,,none,"Mason's Resort, Sekiu (subaward place: SEKIU, Clallam); not an inventory harbor",usaspending_description,"located by subaward (Masons Resort Inc, Sekiu); not an inventory harbor"
-F22AP01448,2022,2,WA,Port of Port Townsend Boat Haven linear dock,53031,WA-port-townsend,Boat Haven linear dock,usaspending_description;fws_tier2_fy2022,"FWS FY2022 Tier 2 $908,433"
-F24AP01083,2024,not stated,WA,Administration,,none,no facility,usaspending_description,no facility
+award_id,fy,tier,state,facility,county_fips,harbor_id,harbor_basis,source,notes,fws_list_fy,fws_amount_nominal,fy_basis,fy_usaspending
+F12AP00033,2010,2,CA,Monterey Breakwater Cove transient dock,06053,CA-monterey,"Breakwater Cove Marina is inside Monterey harbor; inventory names the harbor (Monterey), so any facility in it counts",usaspending_description;fws_release_2010-04-16,"FY10 Tier II | T2.2c: FWS FY2010 Tier 2 release (Breakwater Cove Marina, Monterey Bay; Monterey Bay Boatworks)",2010,391000,fws_list,2012
+F12AP00035,2010,2,CA,Treasure Island transient docks,06075,none,Treasure Island is outside the named SF facility (Fisherman's Wharf / Pier 45),usaspending_description;fws_release_2010-04-16,"FY10 Tier II | T2.2c: FWS FY2010 Tier 2 release (Treasure Marina, Treasure Island)",2010,1949750,fws_list,2012
+F11AP00969,2013,1,CA,City of Sacramento transient restroom,,none,inland,usaspending_description,inland (Sacramento),,,usaspending_obligation,2013
+F12AP00037,2011,2,CA,Harbor Island fuel dock and transient slips,06073,CA-san-diego-bay,"Harbor Island, North San Diego Bay (FWS California release 2011-03-14, https://www.fws.gov/story/2011-03/california-receives-37-million-grant-funds-recreation-boating-projects-us-fish-and); bay complex counts",usaspending_description;fws_big_2011,"FY11 Tier II; Harbor Island, North San Diego Bay (FWS California release 2011-03-14) | T2.2c: FWS FY2011 list: HIW Associates (Harbor Island)",2011,882728,fws_list,2013
+F12AP00038,2011,2,CA,Burton Chase Park transient dock (Marina del Rey),06037,CA-marina-del-rey,Burton Chase Park is in Marina del Rey,usaspending_description;fws_big_2011,"FY11 Tier II | T2.2c: FWS FY2011 list: LA County Beaches and Harbors, 35->45 transient slips",2011,1314692,fws_list,2013
+F12AP00143,2013,1,CA,City of Monterey transient dock,06053,CA-monterey,City of Monterey transient dock,usaspending_description,,,,usaspending_obligation,2013
+F12AP00145,2012,2,CA,San Mateo County Oyster Point guest dock,06081,none,Oyster Point Marina (South San Francisco); CA-pillar-point names Pillar Point Harbor only,usaspending_description;fws_big_2012,T2.2c: FWS FY2012 Tier 2 list (Oyster Point),2012,250000,fws_list,2013
+F05AP00027,2015,1,CA,City of Avalon dinghy dock and restroom,06037,CA-avalon,City of Avalon facility,usaspending_description,FY05 award; only FY2015 action in window,,,usaspending_obligation,2015
+F10AP00755,2015,1,CA,Santa Barbara 3B end tie; King Harbor (Redondo) transient dock,06083;06037,CA-santa-barbara;CA-redondo-beach,two facilities (Santa Barbara Harbor 3B end tie; King Harbor); split of dollars not stated,usaspending_description,two facilities,,,usaspending_obligation,2015
+F10AP00796,2015,2,CA,City of Avalon fuel pier,06037,CA-avalon,City of Avalon fuel pier,usaspending_description,"FY09 Tier II | T2.2c: Tier 2 but on no FWS FY2010-21 Tier 2 list; likely a pre-FY2010 round (FY2009 release names 2 CA projects, not identified). fy kept from USAspending; window question for the user.",,,usaspending_obligation,2015
+F13AP00286,2013,2,CA,Rio Vista guest dock,06095,none,"Rio Vista (Solano, Sacramento River)",usaspending_description;fws_big_2013,Solano County (Sacramento River); no harbor in the universe there | T2.2c: FWS FY2013 Tier 2 list,2013,225000,fws_list,2015
+F11AP00968,2016,1,CA,City of Avalon transient boater restroom,06037,CA-avalon,City of Avalon facility,usaspending_description,,,,usaspending_obligation,2016
+F11AP01063,2016,2,CA,City of Redondo Beach transient moorings,06037,CA-redondo-beach,King Harbor moorings (City of Redondo Beach),usaspending_description,"FY09 Tier II | T2.2c: Tier 2 but on no FWS FY2010-21 Tier 2 list; likely a pre-FY2010 round (FY2009 release names 2 CA projects, not identified). fy kept from USAspending; window question for the user.",,,usaspending_obligation,2016
+F16AP00196,2016,1,CA,City of Newport Beach,06059,CA-newport-beach,"City of Newport Beach; facility not named, city administers Newport Harbor tidelands",usaspending_description,,,,usaspending_obligation,2016
+F16AP00197,2016,1,CA,Port San Luis,06079,CA-port-san-luis,Port San Luis,usaspending_description,,,,usaspending_obligation,2016
+F17AP00247,2017,2,CA,San Pedro Public Market Docks (Port of Los Angeles),06037,CA-los-angeles-long-beach,"T2.2c: identified as the only FY2017 California Tier 2 award on the FWS FY2017 funded list (San Pedro Public Market Docks, Port of Los Angeles, $1,500,000); award number F17, prime CA Parks; USAspending obligation $1,349,623 differs from the listed $1.5M (not explained). Port of LA facility -> harbor complex row. Confirm in review.",usaspending_description;fws_big_2017,"$1,349,623 to CA Parks; facility not named; pending FWS FY2017/18 lists",2017,1500000,fws_list,2018
+F18AP00329,2018,1,CA,City of Avalon,06037,CA-avalon,City of Avalon,usaspending_description,,,,usaspending_obligation,2018
+F18AP00358,2018,2,CA,City of West Sacramento,,none,inland,usaspending_description;fws_big_2018,inland (Yolo) | T2.2c: FWS FY2018 Tier 2: City of West Sacramento Raley's Dock,2018,1500000,fws_list,2018
+F19AP00228,2019,1,CA,City of Isleton,,none,inland,usaspending_description,inland (Sacramento),,,usaspending_obligation,2019
+F22AP00750,2022,1,CA,King Harbor (City of Redondo Beach),06037,CA-redondo-beach,King Harbor,usaspending_description,,,,usaspending_obligation,2022
+F22AP01562,2022,1,CA,Avila Pier (Port San Luis Harbor District),06079,CA-port-san-luis,Avila Pier (Port San Luis Harbor District),usaspending_description,,,,usaspending_obligation,2022
+F22AP03798,2022,2,CA,Treasure Island Clipper Cove transient dock,06075,none,Treasure Island Clipper Cove (outside the named SF facility),usaspending_description,not on FWS FY2022 Tier 2 summaries (check FY2021/23),,,usaspending_obligation,2022
+F24AP03177,2024,1,CA,Avalon Harbor Club dinghy dock,06037,CA-avalon,Avalon Harbor,usaspending_description,,,,usaspending_obligation,2024
+F25AP02538,2025,2,CA,Morro Bay Yacht Club dock replacement,06079,CA-morro-bay,Morro Bay Yacht Club dock on Morro Bay; inventory names the bay,usaspending_description;fws_tier2_fy2025,"FWS FY2025 Tier 2 summaries $439,568",,,usaspending_obligation,2025
+F25AP02756,2025,1,CA,Avalon Harbor pleasure pier end float,06037,CA-avalon,Avalon Harbor pleasure pier,usaspending_description,,,,usaspending_obligation,2025
+FWS-T2-2024-CA-ANGEL,2024,2,CA,Angel Island Ayala Cove boat docks,06041,none,Angel Island (Marin); no harbor in the universe there,fws_tier2_fy2024,"FWS FY2024 Tier 2 summaries, $1,500,000 recommended; no USAspending award yet",,,usaspending_obligation,2024
+F13AP00205,2013,1,OR,St Helens courthouse docks,,none,inland,usaspending_description,inland (Columbia County),,,usaspending_obligation,2013
+F13AP01061,2013,2,OR,Port of Arlington fuel and transient float,,none,inland,usaspending_description;fws_big_2013,inland | T2.2c: FWS FY2013 Tier 2 list: Port of Arlington Marine Fuel Station and Utility Upgrade,2013,190191,fws_list,2013
+F11AP00671,2014,not stated,OR,Toledo Depot Slough transient tie-up,41041,none,"Toledo (Port of Toledo, Yaquina River); OR-newport names the Port of Newport commercial marina",usaspending_description,FY07 award,,,usaspending_obligation,2014
+F11AP00672,2010,2,OR,Port of Coos Bay Charleston Marina transient tie-up,41011,OR-charleston,Charleston Marina,usaspending_description;fws_release_2010-04-16,"FY10 award | T2.2c: FWS FY2010 Tier 2 release: Oregon $645,000 dock improvements in Coos Bay (State Marine Board, Port of Coos Bay); release text partly garbled, match to this award by state, port and Tier 2 round",2010,645000,fws_list,2014
+F14AP00137,2014,1,OR,Port of Arlington utilities,,none,inland,usaspending_description,inland,,,usaspending_obligation,2014
+F11AP00686,2015,1,OR,BIG Tier 1 FY2011 (unspecified),,none,statewide; facility not named,usaspending_description,facility not named,,,usaspending_obligation,2015
+F12AP00242,2015,not stated,OR,Port of Brookings Harbor gangway replacement,41015,OR-brookings,Port of Brookings Harbor,usaspending_description,,,,usaspending_obligation,2015
+F15AP00070,2015,1,OR,Design/permitting/outreach,,none,no facility,usaspending_description,no facility,,,usaspending_obligation,2015
+F16AP00264,2016,not stated,OR,Sandy Beach debris boom,,none,inland,usaspending_description,inland (Columbia River RM114),,,usaspending_obligation,2016
+F17AP00488,2017,1,OR,JJ Collins Park; Westport Park; Chinook Landing,41007,none,"JJ Collins Park, Westport Park (Westport, OR on the Columbia), Chinook Landing: none is an inventory harbor",usaspending_description,three sites; only Westport (Clatsop) coastal,,,usaspending_obligation,2017
+F18AP00248,2018,1,OR,Education/maintenance,,none,no facility,usaspending_description,no facility,,,usaspending_obligation,2018
+F19AP00335,2019,1,OR,Chinook Landing dock,,none,inland,usaspending_description,inland (Multnomah),,,usaspending_obligation,2019
+F20AP12175,2020,1,OR,Westport (Clatsop County) short-term tie-up dock,41007,none,"Westport, OR (Clatsop County, Columbia River); not OR-astoria or OR-warrenton",usaspending_description,,,,usaspending_obligation,2020
+F21AP01803,2021,1,OR,Clatsop County Westport tie-up dock phase 2,41007,none,"Westport, OR (Clatsop County, Columbia River)",usaspending_description,,,,usaspending_obligation,2021
+F22AP03266,2022,1;2,OR,Port of Bandon marina,41011,OR-bandon,Port of Bandon marina,usaspending_description;fws_tier2_fy2022,"FWS FY2022 Tier 2 $704,783 (+ Tier 1 $200,000)",,,usaspending_obligation,2022
+F23AP03404,2023,1,OR,Sandy Beach transient tie-up,,none,inland,usaspending_description,inland,,,usaspending_obligation,2023
+F24AP02932,2024,1,OR,Port of Bandon restroom and shower,41011,OR-bandon,Port of Bandon marina restroom,usaspending_description,,,,usaspending_obligation,2024
+F13AP00206,2013,1,WA,Port of Camas-Washougal,,none,inland,usaspending_description,inland (Clark),,,usaspending_obligation,2013
+F10AP00436,2014,1,WA,Harbour Village Marina (Kenmore),53033,none,Kenmore (Lake Washington); WA-seattle names Fishermen's Terminal,usaspending_description,,,,usaspending_obligation,2014
+F11AP00706,2011,2,WA,Port of Anacortes Cap Sante Boat Haven,53057,WA-anacortes,Cap Sante Boat Haven,usaspending_description;rco_big_2010;fws_big_2011,"RCO list (https://rco.wa.gov/wp-content/uploads/2019/06/BIG-Grants-2010.pdf): FY2011 BIG Tier 2, Port of Anacortes $1,447,532 | T2.2c: FWS FY2011 list $1,476,193 (match $1,447,532); WA RCO 2010 list shows $1,447,532 as the grant",2011,1476193,fws_list,2014
+F14AP00135,2014,not stated,WA,Port of Willapa Harbor Tokeland Marina,53049,WA-tokeland,Tokeland Marina,usaspending_description,,,,usaspending_obligation,2014
+F14AP00177,2014,not stated,WA,Columbia Point Marina (Richland),,none,inland,usaspending_description,inland,,,usaspending_obligation,2014
+F11AP00483,2015,not stated,WA,GIS transient boating database,,none,no facility,usaspending_description,no facility,,,usaspending_obligation,2015
+F12AP00752,2015,not stated,WA,Narrows Marina (Tacoma),53053,none,Narrows Marina (Tacoma Narrows); WA-add-tacoma names Commencement Bay,usaspending_description,,,,usaspending_obligation,2015
+F15AP00247,2015,not stated,WA,Grays Harbor Historical Seaport Landing (Aberdeen),53027,none,"Grays Harbor Historical Seaport Landing, Aberdeen; WA-westport names the Westport Marina",usaspending_description,"Aberdeen site (none under the site rule) whichever subrecipient is right; the Port of Benton subaward (Benton County, inland) looks like a reporting error",,,usaspending_obligation,2015
+F15AP00248,2015,not stated,WA,Port of Willapa Harbor Tokeland Marina phase 2,53049,WA-tokeland,Tokeland Marina,usaspending_description,,,,usaspending_obligation,2015
+F15AP00249,2015,2,WA,City of Port Angeles transient moorage float,53009,none,City of Port Angeles transient float (city pier); WA-port-angeles names the Port's Boat Haven,usaspending_description;fws_big_2015,"T2.2c: FWS FY2015 Tier 2 summaries: City Pier transient float, recommended (requested amount)",2015,268575,fws_list,2015
+F15AP00250,2015,2,WA,Port of Port Townsend Point Hudson jetty,53031,none,"Point Hudson jetty (Point Hudson Marina); harbor_facilities.csv: Point Hudson = none, inventory names Boat Haven",usaspending_description;fws_big_2015,"FWS 2015 release: Point Hudson breakwater | T2.2c: FWS FY2015 Tier 2: recommended for partial funding; awarded amount not stated (requested $1,102,811)",2015,,fws_list,2015
+F16AP00265,2016,not stated,WA,Port of Port Angeles Boat Haven laundry,53009,WA-port-angeles,Port Angeles Boat Haven laundry,usaspending_description,,,,usaspending_obligation,2016
+F16AP00266,2016,not stated,WA,Port of Poulsbo guest marina,53035,none,Poulsbo,usaspending_description,,,,usaspending_obligation,2016
+F16AP00267,2016,2,WA,Bainbridge Island Eagle Harbor city dock,53035,none,Eagle Harbor (Bainbridge Island),usaspending_description;fws_big_2016,FWS 2016 release names Eagle Harbor | T2.2c: FWS FY2016 Tier 2 list,2016,273315,fws_list,2017
+F17AP00489,2017,1,WA,Deer Harbor Marina (Orcas Island),53055,none,Deer Harbor (Orcas Island),usaspending_description,,,,usaspending_obligation,2017
+F17AP00490,2017,2,WA,Fisherman's Harbor dock walk (Port of Everett),53061,WA-everett,Fisherman's Harbor guest dock walk at the Port of Everett Marina (unverified: assumes Fisherman's Harbor is part of the marina),usaspending_description;fws_big_2017,T2.2c: FWS FY2017 Tier 2 funded list,2017,1499328,fws_list,2017
+F17AP00491,2017,2,WA,Port of Friday Harbor guest moorage,53055,none,Friday Harbor,usaspending_description;fws_big_2017,T2.2c: FWS FY2017 Tier 2 funded list: Port of Friday Harbor Moorage,2017,634882,fws_list,2017
+F18AP00249,2018,1,WA,Tier 1 multiple projects,,none,Tier 1 multiple; subaward site is Friday Harbor,usaspending_description,sites from subawards,,,usaspending_obligation,2018
+F19AP00336,2019,1,WA,Van Riper's Resort (Sekiu) and others,53009,none,"subaward sites: Friday Harbor, Des Moines, Van Riper's Resort (Sekiu)",usaspending_description,sites from subawards,,,usaspending_obligation,2019
+F19AP00337,2019,2,WA,Port of Port Angeles fuel float,53009,WA-port-angeles,Port of Port Angeles fuel float (fuel dock at Boat Haven; unverified),usaspending_description;fws_big_2019,"T2.2c: FWS FY2019 Tier 2: Port Angeles Fuel Float, Port of Port Angeles",2019,517810,fws_list,2019
+F20AP12072,2020,1,WA,Des Moines guest moorage,53033,none,Des Moines,usaspending_description,,,,usaspending_obligation,2020
+F20AP12073,2020,2,WA,Port of Poulsbo transient moorage breakwater,53035,none,Poulsbo,usaspending_description;fws_big_2020,T2.2c: FWS FY2020 Tier 2: Port of Poulsbo,2020,1499822,fws_list,2020
+F20AP12075,2020,not stated,WA,Port of Friday Harbor shower remodel,53055,none,Friday Harbor,usaspending_description,,,,usaspending_obligation,2020
+F21AP01804,2021,1,WA,Marina fuel dock renovation (Camas-Washougal),,none,inland,usaspending_description,inland per subaward,,,usaspending_obligation,2021
+F21AP02851,2021,not stated,WA,Port of Kingston guest restroom,53035,none,Kingston,usaspending_description,,,,usaspending_obligation,2021
+F21AP02852,2021,not stated,WA,Staff travel,,none,no facility,usaspending_description,no facility,,,usaspending_obligation,2021
+F21AP03486,2021,2,WA,Port of Bremerton Port Orchard marina breakwater,53035,none,Port Orchard (Port of Bremerton),usaspending_description;fws_big_2021,"T2.2c: FWS FY2021 Tier 2: Port of Bremerton, Port Orchard",2021,1249440,fws_list,2021
+F22AP01447,2022,not stated,WA,Mason's Resort dock string,,none,"Mason's Resort, Sekiu (subaward place: SEKIU, Clallam); not an inventory harbor",usaspending_description,"located by subaward (Masons Resort Inc, Sekiu); not an inventory harbor",,,usaspending_obligation,2022
+F22AP01448,2022,2,WA,Port of Port Townsend Boat Haven linear dock,53031,WA-port-townsend,Boat Haven linear dock,usaspending_description;fws_tier2_fy2022,"FWS FY2022 Tier 2 $908,433",,,usaspending_obligation,2022
+F24AP01083,2024,not stated,WA,Administration,,none,no facility,usaspending_description,no facility,,,usaspending_obligation,2024
+FWS-T2-2010-CA-PENINSULA,2010,2,CA,Channel Islands Harbor Peninsula Park transient dock facility (Oxnard),06111,CA-channel-islands,Channel Islands Harbor (County of Ventura harbor complex row),fws_release_2010-04-16,"T2.2c: FWS FY2010 Tier 2 release, $700,400; no USAspending 15.622 prime",2010,700400,fws_list,
+FWS-T2-2011-CA-BELLPORT,2011,2,CA,"Bellport Anacapa Marina, Channel Islands Harbor (52 transient slips)",06111,CA-channel-islands,Channel Islands Harbor (County of Ventura harbor complex row),fws_big_2011,"T2.2c: FWS FY2011 list, $1,500,000 (match $1,200,000); no USAspending 15.622 prime",2011,1500000,fws_list,
+FWS-T2-2012-CA-MARTINEZ,2012,2,CA,City of Martinez Marina,06013,none,none: not an inventory harbor (Carquinez Strait; county not in universe),fws_big_2012,"T2.2c: FWS FY2012 Tier 2 recommended list, $1,329,190; no USAspending 15.622 prime",2012,1329190,fws_list,
+FWS-T2-2020-CA-OCEANSIDE,2020,2,CA,Oceanside Harbor Jolly Roger Dock,06073,CA-oceanside,Oceanside Harbor (inventory harbor named),fws_big_2020;ca_dbw_big_2020-08,"T2.2c: FWS FY2020 Tier 2 $691,711.50; CA DBW Aug 2020 summary $691,712 (Jolly Roger Dock); no USAspending 15.622 prime",2020,691711.50,fws_list,
+FWS-T2-2020-CA-PILLARPOINT,2020,2,CA,"Pillar Point Harbor H Dock (San Mateo County Harbor District, El Granada)",06081,CA-pillar-point,Pillar Point Harbor (inventory harbor named),fws_big_2020;ca_dbw_big_2020-08,"T2.2c: FWS FY2020 Tier 2 $341,762; CA DBW Aug 2020 summary says $371,762 (H Dock): difference not resolved, FWS figure used; no USAspending 15.622 prime",2020,341762,fws_list,
+FWS-T2-2021-WA-MERCER,2021,2,WA,"Luther Burbank Park Pier (Mercer Island, Lake Washington)",53033,none,none: inland lake,fws_big_2021,"T2.2c: FWS FY2021 Tier 2 $394,948; WA RCO BIG-Grants-2020 lists it as a 2019 supplemental round award ($379,320); no USAspending 15.622 prime",2021,394948,fws_list,
