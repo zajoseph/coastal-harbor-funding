@@ -31,3 +31,11 @@ Owner: T1.3, built 2026-11-22. Hand-built. These are manual corrections to autom
 
 | Date | award_id | Column | Old | New | Source |
 | --- | --- | --- | --- | --- | --- |
+
+## T2.2 part 2 review rows (2026-12-06, chat 2)
+
+- **183 rows added** (74 `assign`, 109 `unassign`) from the hand review of run 5's queue; full decisions, including those not written here, are in `award_review_log.csv` (one row per harbor × award).
+- **New column `reason_code`** (codes defined in award_review_log_notes.md). Blank for the 13 T1.3 rows, which were left unchanged.
+- **The T2.2 rows are pair-level:** `harbor_id` is filled on `unassign` rows too, meaning "remove this harbor" (an award can be unassigned at one harbor and kept at another). `apply_overrides()` in crosswalk_match.py is award-level (the last row per award wins) and was written for the T1.3 pilot; **don't run it on T2.2 rows**. Notebook 04 reproduces T1.3 only if it filters `added_by_task == "T1.3"`. Chat 3 builds the final table from award_review_log.csv (or a pair-level applier).
+- New `award_source` values from the coverage queue: `subapplicant` (OpenFEMA BRIC/PDM), `agency_list` (FWS BIG facility row), `agency_list_sub` (BIG subaward), `agency_list_ncrf` (NCRF; the 9 `ncrf_name` pairs are `unassign`).
+- Not written: 9 pairs already covered by a T1.3 row with the same effect (077907489, 077907579, 077907707, 070107315, 693JF72140011, 693JF72444084, 693JF72344028, and 693JF72444090 at WA-westport and CA-humboldt-bay); the 2 `hold_user` pairs (076906506 Port Townsend; 02J92601 Anacortes).

@@ -1,14 +1,197 @@
-award_id,award_source,harbor_id,action,reason,evidence_url,added_by_task
-693JF72444090,prime,CA-humboldt-bay,assign,UEI misapplied: Port of Grays Harbor's UEI (KC4CLTVG4HR8) on a Redwood Marine Terminal award performed in Eureka; terminal owned by the Humboldt Bay Harbor District. Auto-match flags it on location (WA harbor vs CA award) and assigns nothing,https://www.usaspending.gov/award/ASST_NON_693JF72444090_069/,T1.3
-070107315,prime,CA-los-angeles-long-beach,assign,"Recipient AltaSea at the Port of Los Angeles is a tenant nonprofit, not in the crosswalk; project is City Dock No. 1 upgrades on Port of LA property in San Pedro",https://www.usaspending.gov/award/ASST_NON_070107315_013/,T1.3
-693JF72344024|MARAD PIDP 2022 HD-24-0122|E3E32FA8-4EA3-4202-A949-8540C3BCEC06,subaward,CA-los-angeles-long-beach,assign,Terminal operator LBCT LLC is a pass-through subrecipient of Port of Long Beach PIDP 693JF72344024 (Middle Harbor). Same dollars as the prime: drop one of the two before summing dollars,https://www.usaspending.gov/award/ASST_NON_693JF72344024_069/,T1.3
-077907489,prime,,unassign,"City of Long Beach citywide storm drains and pump stations (EDA 2018 disaster supplemental); city flood control, matched through the City's general UEI (parent_government row)",https://www.usaspending.gov/award/ASST_NON_077907489_013/ ; https://eda.gov/grants/february-24-28-2020,T1.3
-077907579,prime,,unassign,"City of Long Beach CARES Act revolving loan fund; under the UEI the crosswalk lists for the Harbor Department (DBSHZ2LVFAE6), which the City also uses for non-port awards",https://www.usaspending.gov/award/ASST_NON_077907579_013/,T1.3
-077907707,prime,,unassign,Port of Skagit: site prep for a manufacturing facility at the SWIFT Center business park (Sedro-Woolley); not La Conner Marina,https://www.usaspending.gov/award/ASST_NON_077907707_013/,T1.3
-EMF-2020-PC-0003,prime,,unassign,Trinidad Rancheria PDM FY2018: stabilization and restoration + management costs (OpenFEMA PDMC-PJ-09-CAIT007-2018-001/-002 sum to the award); not harbor,https://www.usaspending.gov/award/ASST_NON_EMF-2020-PC-0003_070/ ; https://www.fema.gov/api/open/v2/HmaSubapplications.csv,T1.3
-EMF-2020-PC-0009,prime,,unassign,"Trinidad Rancheria PDM FY2019: generator, plan, management costs (OpenFEMA PDMC-…-CAIT004-2019-001..003 sum to the award); not harbor",https://www.usaspending.gov/award/ASST_NON_EMF-2020-PC-0009_070/ ; https://www.fema.gov/api/open/v2/HmaSubapplications.csv,T1.3
-EMF-2022-BR-020,prime,,unassign,"Trinidad Rancheria BRIC FY2022: hazard mitigation plan, slope and housing stabilization; not harbor",https://www.usaspending.gov/award/ASST_NON_EMF-2022-BR-020_070/ ; https://www.fema.gov/api/open/v2/HmaSubapplications.csv,T1.3
-EMS-2020-BR-127-0001,prime,,unassign,Quileute hazard mitigation plan 2021; not harbor work,https://www.usaspending.gov/award/ASST_NON_EMS-2020-BR-127-0001_070/ ; https://www.fema.gov/api/open/v2/HmaSubapplications.csv,T1.3
-693JF72140011,prime,,unassign,"SITE RULE: Port of Coos Bay rail line (85 miles of track), the owner's other facility, not Charleston Marina. Keep under an owner-level rule",https://www.usaspending.gov/award/ASST_NON_693JF72140011_069/,T1.3
-693JF72344028,prime,,unassign,"SITE RULE: Port of Grays Harbor Terminal 4 (Aberdeen), the owner's cargo terminal, not Westport Marina. Keep under an owner-level rule",https://www.usaspending.gov/award/ASST_NON_693JF72344028_069/,T1.3
-693JF72444084,prime,,unassign,"SITE RULE: Port of Newport laydown next to Newport International Terminal, the owner's cargo terminal, not the commercial marina. Keep under an owner-level rule",https://www.usaspending.gov/award/ASST_NON_693JF72444084_069/,T1.3
+award_id,award_source,harbor_id,action,reason,evidence_url,added_by_task,reason_code
+693JF72444090,prime,CA-humboldt-bay,assign,UEI misapplied: Port of Grays Harbor's UEI (KC4CLTVG4HR8) on a Redwood Marine Terminal award performed in Eureka; terminal owned by the Humboldt Bay Harbor District. Auto-match flags it on location (WA harbor vs CA award) and assigns nothing,https://www.usaspending.gov/award/ASST_NON_693JF72444090_069/,T1.3,
+070107315,prime,CA-los-angeles-long-beach,assign,"Recipient AltaSea at the Port of Los Angeles is a tenant nonprofit, not in the crosswalk; project is City Dock No. 1 upgrades on Port of LA property in San Pedro",https://www.usaspending.gov/award/ASST_NON_070107315_013/,T1.3,
+693JF72344024|MARAD PIDP 2022 HD-24-0122|E3E32FA8-4EA3-4202-A949-8540C3BCEC06,subaward,CA-los-angeles-long-beach,assign,Terminal operator LBCT LLC is a pass-through subrecipient of Port of Long Beach PIDP 693JF72344024 (Middle Harbor). Same dollars as the prime: drop one of the two before summing dollars,https://www.usaspending.gov/award/ASST_NON_693JF72344024_069/,T1.3,
+077907489,prime,,unassign,"City of Long Beach citywide storm drains and pump stations (EDA 2018 disaster supplemental); city flood control, matched through the City's general UEI (parent_government row)",https://www.usaspending.gov/award/ASST_NON_077907489_013/ ; https://eda.gov/grants/february-24-28-2020,T1.3,
+077907579,prime,,unassign,"City of Long Beach CARES Act revolving loan fund; under the UEI the crosswalk lists for the Harbor Department (DBSHZ2LVFAE6), which the City also uses for non-port awards",https://www.usaspending.gov/award/ASST_NON_077907579_013/,T1.3,
+077907707,prime,,unassign,Port of Skagit: site prep for a manufacturing facility at the SWIFT Center business park (Sedro-Woolley); not La Conner Marina,https://www.usaspending.gov/award/ASST_NON_077907707_013/,T1.3,
+EMF-2020-PC-0003,prime,,unassign,Trinidad Rancheria PDM FY2018: stabilization and restoration + management costs (OpenFEMA PDMC-PJ-09-CAIT007-2018-001/-002 sum to the award); not harbor,https://www.usaspending.gov/award/ASST_NON_EMF-2020-PC-0003_070/ ; https://www.fema.gov/api/open/v2/HmaSubapplications.csv,T1.3,
+EMF-2020-PC-0009,prime,,unassign,"Trinidad Rancheria PDM FY2019: generator, plan, management costs (OpenFEMA PDMC-…-CAIT004-2019-001..003 sum to the award); not harbor",https://www.usaspending.gov/award/ASST_NON_EMF-2020-PC-0009_070/ ; https://www.fema.gov/api/open/v2/HmaSubapplications.csv,T1.3,
+EMF-2022-BR-020,prime,,unassign,"Trinidad Rancheria BRIC FY2022: hazard mitigation plan, slope and housing stabilization; not harbor",https://www.usaspending.gov/award/ASST_NON_EMF-2022-BR-020_070/ ; https://www.fema.gov/api/open/v2/HmaSubapplications.csv,T1.3,
+EMS-2020-BR-127-0001,prime,,unassign,Quileute hazard mitigation plan 2021; not harbor work,https://www.usaspending.gov/award/ASST_NON_EMS-2020-BR-127-0001_070/ ; https://www.fema.gov/api/open/v2/HmaSubapplications.csv,T1.3,
+693JF72140011,prime,,unassign,"SITE RULE: Port of Coos Bay rail line (85 miles of track), the owner's other facility, not Charleston Marina. Keep under an owner-level rule",https://www.usaspending.gov/award/ASST_NON_693JF72140011_069/,T1.3,
+693JF72344028,prime,,unassign,"SITE RULE: Port of Grays Harbor Terminal 4 (Aberdeen), the owner's cargo terminal, not Westport Marina. Keep under an owner-level rule",https://www.usaspending.gov/award/ASST_NON_693JF72344028_069/,T1.3,
+693JF72444084,prime,,unassign,"SITE RULE: Port of Newport laydown next to Newport International Terminal, the owner's cargo terminal, not the commercial marina. Keep under an owner-level rule",https://www.usaspending.gov/award/ASST_NON_693JF72444084_069/,T1.3,
+EMF-2021-BR-089-0012,subapplicant,CA-san-francisco,unassign,"SITE RULE: CLOSE CALL: Port of SF seawall multi-hazard scoping, waterfront-wide; inventory names Fisherman's Wharf / Pier 45 only",,T2.2,owner_nonharbor
+EMF-2020-BR-185-0001,subapplicant,CA-trinidad,unassign,Drought mitigation; not harbor work,,T2.2,unassign_not_harbor_work
+EMF-2020-BR-185-0002,subapplicant,CA-trinidad,unassign,Management costs of drought mitigation,,T2.2,unassign_not_harbor_work
+EMF-2022-BR-020-0002,subapplicant,CA-trinidad,unassign,Tribal multi-hazard mitigation plan update,,T2.2,unassign_not_harbor_work
+EMS-2020-BR-129-0001,subapplicant,WA-add-lummi,unassign,"Nooksack estuary hydraulic modelling scoping; PoP Bellingham, not Gooseberry Point; no keyword",,T2.2,unassign_county_only
+EMS-2020-BR-129-0002,subapplicant,WA-add-lummi,unassign,Management costs of EMS-2020-BR-129-0001,,T2.2,unassign_county_only
+EMS-2020-BR-141-0001,subapplicant,WA-add-swinomish,unassign,Generic tribal infrastructure subapplication; no harbor facility named,,T2.2,unassign_not_harbor_work
+EMS-2020-BR-141-0002,subapplicant,WA-add-swinomish,unassign,Planning subapplication; no harbor facility named,,T2.2,unassign_not_harbor_work
+EMS-2020-BR-141-0003,subapplicant,WA-add-swinomish,unassign,"Landslide risk scoping, Pioneer Parkway / Rainbow Bridge (road)",,T2.2,unassign_not_harbor_work
+EMS-2020-BR-141-0004,subapplicant,WA-add-swinomish,unassign,"Tidal surge inundation zone scoping, reservation-wide; no harbor facility",,T2.2,unassign_not_harbor_work
+EMS-2020-BR-141-0005,subapplicant,WA-add-swinomish,unassign,Management costs of BRIC FY2020 package,,T2.2,unassign_not_harbor_work
+EMS-2021-BR-093-0003,subapplicant,WA-add-swinomish,unassign,Code update,,T2.2,unassign_not_harbor_work
+EMS-2021-BR-093-0004,subapplicant,WA-add-swinomish,unassign,Management costs,,T2.2,unassign_not_harbor_work
+EMS-2020-BR-127-0001,subapplicant,WA-la-push,unassign,Hazard mitigation plan 2021 (T1.3 override already unassigns),award_harbor_overrides.csv EMS-2020-BR-127-0001,T2.2,unassign_not_harbor_work
+077907599,prime,CA-add-oakland,unassign,"CARES Act RLF, citywide",,T2.2,unassign_not_harbor_work
+077907700,prime,CA-add-oakland,unassign,"Business TA, International Boulevard corridor",,T2.2,unassign_not_harbor_work
+ED22HDQ3070010,prime,CA-avalon,unassign,LAEDC regional goods-movement technology coalition; no harbor facility,,T2.2,unassign_not_harbor_work
+077907605,prime,CA-berkeley,unassign,"CARES Act RLF, citywide",,T2.2,unassign_not_harbor_work
+ED22HDQ3070010,prime,CA-los-angeles-long-beach,unassign,LAEDC regional goods-movement technology coalition; no port facility,,T2.2,unassign_not_harbor_work
+ED22HDQ3070010,prime,CA-marina-del-rey,unassign,LAEDC coalition,,T2.2,unassign_not_harbor_work
+077907563,prime,CA-mission-bay,unassign,Citywide stormwater restoration,,T2.2,unassign_not_harbor_work
+070107732,prime,CA-port-hueneme,assign,Port of Hueneme marine terminals (harbor complex),,T2.2,assign_site
+ED22HDQ3070010,prime,CA-redondo-beach,unassign,LAEDC coalition,,T2.2,unassign_not_harbor_work
+077907757,prime,CA-vallejo,unassign,Mare Island water/sewer infrastructure study; not the Vallejo marina,,T2.2,unassign_not_harbor_work
+07790775701,prime,CA-vallejo,unassign,Amendment of 077907757,,T2.2,unassign_not_harbor_work
+077907651,prime,OR-add-kokwel-wharf,unassign,Ko-Kwel Wellness Center (North Bend),,T2.2,unassign_not_harbor_work
+ED20SEA3070074,prime,OR-add-kokwel-wharf,unassign,Tribal forestry COVID assistance; PoP North Bend HQ; no keyword,,T2.2,unassign_county_only
+077907906,prime,OR-florence,unassign,Oregon Mass Timber Coalition (Univ. of Oregon),,T2.2,unassign_not_harbor_work
+077907907,prime,OR-florence,unassign,Oregon Mass Timber Coalition,,T2.2,unassign_not_harbor_work
+077907886,prime,WA-add-lummi,unassign,"Retail marketplace for artisans, Bellingham; not Gooseberry Point",,T2.2,unassign_county_only
+ED20SEA3070039,prime,WA-add-lummi,unassign,General economic adjustment assistance,,T2.2,unassign_county_only
+077907772,prime,WA-add-olympia,unassign,Lacey makerspace training,,T2.2,unassign_not_harbor_work
+ED24SEA0G0582,prime,WA-add-squaxin-arcadia,unassign,SITE RULE: Port of Shelton Sanderson Field substation; not Arcadia Point ramp,,T2.2,unassign_outside_site
+077907909|GLACIER PEAK INSTITUTE|14322F8F-BBA9-4B73-BA7E-399E7BA7DFA8,subaward,WA-add-tulalip,unassign,Mass timber regional training,,T2.2,unassign_not_harbor_work
+077907849,prime,WA-bay-center,unassign,SITE RULE: City of Long Beach WA boardwalk renovation (dune boardwalk); not a harbor,,T2.2,unassign_outside_site
+077907626,prime,WA-bellingham,unassign,"SITE RULE: Port of Bellingham CARES RLF, port-wide",,T2.2,owner_nonharbor
+077907626,prime,WA-blaine,unassign,"SITE RULE: Port of Bellingham CARES RLF, port-wide",,T2.2,owner_nonharbor
+077907849,prime,WA-chinook,unassign,SITE RULE: Long Beach WA boardwalk,,T2.2,unassign_outside_site
+077907909|GLACIER PEAK INSTITUTE|14322F8F-BBA9-4B73-BA7E-399E7BA7DFA8,subaward,WA-everett,unassign,Mass timber regional training,,T2.2,unassign_not_harbor_work
+077907849,prime,WA-ilwaco,unassign,SITE RULE: Long Beach WA boardwalk,,T2.2,unassign_outside_site
+077907862,prime,WA-la-push,unassign,"SITE RULE: Port Angeles Waterfront Center media lab; Port Angeles, not La Push",,T2.2,unassign_outside_site
+ED24SEA0G0017,prime,WA-la-push,unassign,SITE RULE: Lower Elwha wastewater feasibility; not La Push,,T2.2,unassign_outside_site
+ED25SEA0G0021,prime,WA-la-push,unassign,"SITE RULE: Clallam EDC natural-resource industries program, Port Angeles",,T2.2,unassign_outside_site
+077907849,prime,WA-nahcotta,unassign,SITE RULE: Long Beach WA boardwalk,,T2.2,unassign_outside_site
+077907862,prime,WA-neah-bay,unassign,SITE RULE: Port Angeles Waterfront Center; not Neah Bay,,T2.2,unassign_outside_site
+ED24SEA0G0017,prime,WA-neah-bay,unassign,SITE RULE: Lower Elwha wastewater; not Neah Bay,,T2.2,unassign_outside_site
+ED24SEA0G0443,prime,WA-neah-bay,unassign,Hobuck Beach motel feasibility (tourism),https://www.eda.gov/news/press-release/2024/11/19/us-department-commerce-invests-903847-support-tourism-neah-bay,T2.2,unassign_not_harbor_work
+ED25SEA0G0020,prime,WA-neah-bay,unassign,Sewer collection for Hobuck resort,https://www.eda.gov/news/press-release/2024/12/23/us-department-commerce-invests-41-million-wastewater-infrastructure,T2.2,unassign_not_harbor_work
+ED25SEA0G0021,prime,WA-neah-bay,unassign,SITE RULE: Clallam EDC program; not Neah Bay,,T2.2,unassign_outside_site
+077906989,prime,WA-port-angeles,unassign,"SITE RULE: Port Angeles port terminal rehab (marine terminals, facility list none)",,T2.2,owner_nonharbor
+077907719,prime,WA-port-angeles,unassign,SITE RULE: Marine Trades Industrial Park (facility list none),,T2.2,owner_nonharbor
+077907862,prime,WA-port-angeles,unassign,Waterfront Center media lab (non-port recipient),,T2.2,unassign_not_harbor_work
+ED24SEA0G0017,prime,WA-port-angeles,unassign,Lower Elwha wastewater feasibility,,T2.2,unassign_not_harbor_work
+ED25SEA0G0021,prime,WA-port-angeles,unassign,Clallam EDC program,,T2.2,unassign_not_harbor_work
+077907724,prime,WA-port-townsend,unassign,SITE RULE: Point Hudson breakwaters: Point Hudson Marina is the owner's other marina (facility list none),,T2.2,owner_nonharbor
+ED23SEA0G0074,prime,WA-port-townsend,assign,Boat Haven 300-ton travelift,,T2.2,assign_site
+077907849,prime,WA-tokeland,unassign,SITE RULE: Long Beach WA boardwalk,,T2.2,unassign_outside_site
+ED26SEA0G0029,prime,WA-westport,assign,Westport Marina modernization phase 1,,T2.2,assign_site
+070107174,prime,CA-port-hueneme,assign,Hueneme wharf and berth,,T2.2,assign_site
+070107718,prime,CA-santa-cruz,unassign,"SITE RULE: City of Santa Cruz Municipal Wharf; not Santa Cruz Harbor (City is a wrong-entity trap, 2026-11-18)",,T2.2,unassign_outside_site
+070107523,prime,OR-newport,assign,"Port Dock 5 pier, commercial marina",https://www.eda.gov/grants/february-3-7-2020,T2.2,assign_site
+070106475,prime,WA-add-lummi,unassign,"Gateway Center infrastructure, Ferndale",,T2.2,unassign_county_only
+070106813,prime,WA-neah-bay,assign,"Commercial fishing dock design, Neah Bay",https://eda.gov/archives/2016/news/press-releases/2012/05/29/neah_bay_wa.htm,T2.2,assign_site
+070107214,prime,WA-port-angeles,unassign,"SITE RULE: Port of Port Angeles ""facility renovation"" FY2015; no harbor keyword; facility not named (not verified)",,T2.2,owner_nonharbor
+97T26001,prime,CA-add-oakland,assign,"Port of Oakland ZE cargo equipment (harbor complex, non-core)",,T2.2,assign_site
+97T27601,prime,CA-los-angeles-long-beach,assign,Port of LA ZE technology deployment (harbor complex),,T2.2,assign_site
+97T27001,prime,CA-pillar-point,unassign,SITE RULE: Port of Redwood City planning; not Pillar Point,,T2.2,unassign_outside_site
+97T27701,prime,CA-port-hueneme,assign,Hueneme Clean Ports planning (harbor complex),,T2.2,assign_site
+97T27801,prime,CA-port-hueneme,assign,Hueneme ZE deployment (harbor complex),,T2.2,assign_site
+97T27501,prime,CA-san-francisco,unassign,"SITE RULE: Port of SF ZE (electric ferry etc., SF and Alameda ports); not Fisherman's Wharf",,T2.2,owner_nonharbor
+02J92701,prime,WA-add-tacoma,assign,"NWSA planning for Washington United Terminal and East Blair One, Tacoma (harbor complex)",,T2.2,assign_site
+02J91101,prime,WA-anacortes,unassign,SITE RULE: Port of Anacortes port-wide emissions planning; not specific to Cap Sante Marina,,T2.2,owner_nonharbor
+02J91001,prime,WA-bellingham,unassign,SITE RULE: Port of Bellingham port-wide emissions planning,,T2.2,owner_nonharbor
+02J91001,prime,WA-blaine,unassign,SITE RULE: Port of Bellingham port-wide emissions planning,,T2.2,owner_nonharbor
+02J91401,prime,WA-port-angeles,unassign,SITE RULE: Port Angeles reachstacker/forklifts/telestacker + shore power: cargo terminal equipment,,T2.2,owner_nonharbor
+02J92401,prime,WA-seattle,unassign,"SITE RULE: Port of Seattle harbor-vessel ZE planning, Seattle-Tacoma; not Fishermen's Terminal",,T2.2,owner_nonharbor
+F05AP00027,agency_list,CA-avalon,assign,City of Avalon dinghy dock and restroom ($0 in window),,T2.2,assign_site
+F10AP00796,agency_list,CA-avalon,assign,"Avalon fuel pier; -$1 in window; possibly pre-FY2010 round, kept per 2026-12-05 decision",,T2.2,assign_site
+F11AP00968,agency_list,CA-avalon,assign,Avalon transient boater restroom ($0 in window),,T2.2,assign_site
+F18AP00329,agency_list,CA-avalon,assign,City of Avalon (facility not named; City Harbor Dept is the harbor),,T2.2,assign_site
+F24AP03177|C8969491|05346EE6-E472-4874-A165-4075C9922B48,agency_list_sub,CA-avalon,assign,Avalon Harbor dinghy dock (City Harbor Dept),,T2.2,assign_site
+F25AP02756|C8960491|1E7A3BDD-C364-4A1C-A2AE-AF3F884BAA1B,agency_list_sub,CA-avalon,assign,Avalon pleasure pier end float,,T2.2,assign_site
+FWS-T2-2010-CA-PENINSULA,agency_list,CA-channel-islands,assign,Channel Islands Harbor Peninsula Park transient dock (FWS list amount),,T2.2,assign_site
+FWS-T2-2011-CA-BELLPORT,agency_list,CA-channel-islands,assign,"Bellport Anacapa Marina, Channel Islands Harbor (FWS list amount)",,T2.2,assign_site
+F17AP00247,agency_list,CA-los-angeles-long-beach,assign,"CONFIRMED: San Pedro Public Market courtesy dock, Berths 80-83 (POLA Board report 2019-05-16, BIG agreement C8962433 with DBW; applied 2016-08-05 = FY2017 round)",https://kentico.portoflosangeles.org/getmedia/3be93b6c-fc25-4455-8032-8309966e3cab/051619_Special_Agenda_Item_8_Big_Agreement ; https://thelog.com/federal-grant-program-helps-california-maintain-boating-infrastructure,T2.2,assign_site
+F12AP00038,agency_list,CA-marina-del-rey,assign,"Burton Chase Park transient dock, Marina del Rey",,T2.2,assign_site
+F12AP00033,agency_list,CA-monterey,assign,CONFIRMED: Breakwater Cove transient dock is inside Monterey harbor; inventory names the harbor,,T2.2,assign_site
+F12AP00143,agency_list,CA-monterey,assign,City of Monterey transient dock,,T2.2,assign_site
+F25AP02538|C8960492|4D16D9D9-980E-4FEE-BA6A-091B25E82E81,agency_list_sub,CA-morro-bay,assign,Morro Bay Yacht Club transient dock on Morro Bay (inventory names the bay),,T2.2,assign_site
+F16AP00196,agency_list,CA-newport-beach,assign,"CONFIRMED: Central Avenue Public Dock, Newport Harbor Turning Basin (CA FY2016 Tier 1: Newport Beach dock + Port San Luis markers, $110,562)",https://www.thelog.com/?p=21518 ; https://www.fws.gov/press-release/2016-03/recreational-boating-communities-california-receive-boost-infrastructure,T2.2,assign_site
+FWS-T2-2020-CA-OCEANSIDE,agency_list,CA-oceanside,assign,Oceanside Harbor Jolly Roger Dock (FWS list amount),,T2.2,assign_site
+FWS-T2-2020-CA-PILLARPOINT,agency_list,CA-pillar-point,assign,Pillar Point H Dock (FWS list amount),,T2.2,assign_site
+F16AP00197,agency_list,CA-port-san-luis,assign,"Port San Luis (channel markers, FY2016 Tier 1)",https://www.thelog.com/?p=21518,T2.2,assign_site
+F22AP01562|C8966471|6EDC03B0-FCD1-11EF-AB59-07ECA35F602B,agency_list_sub,CA-port-san-luis,assign,Avila Pier landing dock (subaward text),,T2.2,assign_site
+F10AP00755,agency_list,CA-redondo-beach,assign,"F10AP00755 King Harbor half; DOLLAR SPLIT PENDING USER (proposed: equal split, -$38,217.50 each)",,T2.2,assign_site
+F11AP01063,agency_list,CA-redondo-beach,assign,"Redondo transient moorings; -$62,000 in window; possibly pre-FY2010 round, kept per 2026-12-05 decision",,T2.2,assign_site
+F22AP00750|C8966470|6EDB8EA8-FCD1-11EF-AB59-07ECA35F602B,agency_list_sub,CA-redondo-beach,assign,King Harbor pumpout dock (Tier 1),,T2.2,assign_site
+F12AP00037,agency_list,CA-san-diego-bay,assign,"Harbor Island fuel dock / transient slips, North San Diego Bay (FWS list amount)",,T2.2,assign_site
+F10AP00755,agency_list,CA-santa-barbara,assign,F10AP00755 Santa Barbara 3B end tie half; DOLLAR SPLIT PENDING USER,,T2.2,assign_site
+F22AP03266,agency_list,OR-bandon,assign,Port of Bandon marina,,T2.2,assign_site
+F24AP02932,agency_list,OR-bandon,assign,Port of Bandon marina restroom/shower,,T2.2,assign_site
+F12AP00242,agency_list,OR-brookings,assign,Port of Brookings Harbor gangway ($0 in window),,T2.2,assign_site
+F11AP00672,agency_list,OR-charleston,assign,Charleston Marina transient tie-up (FWS list amount),,T2.2,assign_site
+F11AP00706,agency_list,WA-anacortes,assign,Cap Sante Boat Haven (FWS list amount),,T2.2,assign_site
+F17AP00490|16-1655|6E90C31E-FCD1-11EF-AB59-07ECA35F602B,agency_list_sub,WA-everett,assign,"CONFIRMED: Guest Dock 5 ""in the central marina"" at Fisherman's Harbor = Port of Everett Marina (subaward text)",,T2.2,assign_site
+F16AP00265|14-1304|6E7BD620-FCD1-11EF-AB59-07ECA35F602B,agency_list_sub,WA-port-angeles,assign,Boat Haven laundry (subaward text),,T2.2,assign_site
+F19AP00337|18-1954|6EAD9DEA-FCD1-11EF-AB59-07ECA35F602B,agency_list_sub,WA-port-angeles,assign,"CONFIRMED: replaces ""the marina fueling float at the Port Angeles Boat Haven"" (subaward text)",,T2.2,assign_site
+F22AP01448|21-1261|6EDBFFDC-FCD1-11EF-AB59-07ECA35F602B,agency_list_sub,WA-port-townsend,assign,Boat Haven linear dock (subaward text),,T2.2,assign_site
+F14AP00135|13-1396|6E6395F6-FCD1-11EF-AB59-07ECA35F602B,agency_list_sub,WA-tokeland,assign,Tokeland Marina transient moorage,,T2.2,assign_site
+F15AP00248|14-1523|6E743D48-FCD1-11EF-AB59-07ECA35F602B,agency_list_sub,WA-tokeland,assign,Tokeland Marina phase 2,,T2.2,assign_site
+DTMA9117G00005,prime,OR-charleston,unassign,SITE RULE: Coos Bay Rail Line tunnel (facility list none),,T2.2,owner_nonharbor
+NCRF-20211117-02,agency_list_ncrf,CA-mission-bay,unassign,SITE RULE: City of San Diego citywide coastal resilience master plan; not a Mission Bay harbor facility,,T2.2,unassign_outside_site
+NCRF-202011-03,agency_list_ncrf,CA-oceanside,unassign,SITE RULE: Loma Alta Slough wetlands design; not Oceanside Harbor,,T2.2,unassign_outside_site
+NCRF-20231114-07,agency_list_ncrf,CA-oceanside,unassign,SITE RULE: Loma Alta Slough wetland restoration; not Oceanside Harbor,,T2.2,unassign_outside_site
+NCRF-20211117-08,agency_list_ncrf,WA-add-lummi,unassign,SITE RULE: Lummi Reservation coastal resilience plan (reservation-wide),,T2.2,unassign_outside_site
+NCRF-20231114-14,agency_list_ncrf,WA-add-swinomish,unassign,SITE RULE: Skagit River floodplain hydraulic model,,T2.2,unassign_outside_site
+NCRF-20221129-13,agency_list_ncrf,WA-add-tulalip,unassign,SITE RULE: Nature-based flood hazard assessment; not Tulalip Marina,,T2.2,unassign_outside_site
+NCRF-20191118-06,agency_list_ncrf,WA-la-push,unassign,SITE RULE: Thunder Field: 5.5 miles of Quillayute River channel (slate text); not the marina,,T2.2,unassign_outside_site
+NCRF-202011-06,agency_list_ncrf,WA-la-push,unassign,SITE RULE: CLOSE CALL: Lower Quillayute River restoration incl. a boat launch for tribal fishermen (slate text); launch not located at Quileute Harbor Marina,,T2.2,unassign_outside_site
+NCRF-20241112-09,agency_list_ncrf,WA-neah-bay,unassign,SITE RULE: Hobuck Beach cobble berm / log jams (slate text); not Neah Bay marina,,T2.2,unassign_outside_site
+NA24NOSX473C0102|CR120|11C8ED46-735B-4178-B446-834CBFE47F95,subaward,CA-monterey,unassign,Salinas River lagoon management,,T2.2,unassign_not_harbor_work
+NA24NOSX473C0102|CR120|11C8ED46-735B-4178-B446-834CBFE47F95,subaward,CA-moss-landing,unassign,Salinas River lagoon management; not Moss Landing Harbor,,T2.2,unassign_not_harbor_work
+NA24NOSX473C0102|CR113|9776D19C-FCD1-11EF-AB59-07ECA35F602B,subaward,CA-santa-cruz,unassign,Pajaro estuary wetland acquisition,,T2.2,unassign_not_harbor_work
+NA24NOSX473C0104|EG250337|37CE5204-F948-4A6F-B77A-BC8005407095,subaward,WA-add-tulalip,unassign,Flood risk / agricultural resilience feasibility; PoP Olympia,,T2.2,unassign_county_only
+693JF72245026,prime,CA-add-oakland,assign,Port of Oakland substation/solar (harbor complex),,T2.2,assign_site
+693JF72344018,prime,CA-add-oakland,assign,Port of Oakland off-dock container support (harbor complex),,T2.2,assign_site
+693JF72344010,prime,CA-crescent-city,assign,"Citizens Dock seawall / seafood packing, Crescent City Harbor",,T2.2,assign_site
+693JF72540013,prime,CA-crescent-city,assign,Crescent City Harbor dock rebuild and hoists,,T2.2,assign_site
+693JF72344005,prime,CA-humboldt-bay,assign,Fender piles at Eureka commercial fishing quay (facility list),,T2.2,assign_site
+693JF72040020,prime,CA-los-angeles-long-beach,assign,"Terminal Island wye rail, Port of Long Beach (harbor complex)",,T2.2,assign_site
+693JF72040021,prime,CA-los-angeles-long-beach,assign,POLA on-dock railyard (harbor complex),,T2.2,assign_site
+693JF72140002,prime,CA-los-angeles-long-beach,assign,"CLOSE CALL: SR-47 / Harbor Blvd interchange next to POLA; port access road, assigned under the harbor-complex rule",,T2.2,assign_site
+693JF722450027,prime,CA-los-angeles-long-beach,assign,POLB rail yards / locomotive facility (harbor complex),,T2.2,assign_site
+693JF72344024,prime,CA-los-angeles-long-beach,assign,POLB Middle Harbor battery yard tractors (harbor complex); LBCT subaward is the pass-through (T1.3),,T2.2,assign_site
+693JF72444055,prime,CA-los-angeles-long-beach,assign,"Dominguez Channel bridge / Pier B roads, POLB (harbor complex)",,T2.2,assign_site
+693JF72444086,prime,CA-port-hueneme,assign,Hueneme parking structure (facility list),,T2.2,assign_site
+693JF72444081,prime,CA-san-diego-bay,assign,National City Marine Terminal berths (San Diego Bay complex),,T2.2,assign_site
+693JF72344034,prime,CA-san-francisco,unassign,"SITE RULE: Amador Street, Southern Waterfront (Piers 80-96); not Fisherman's Wharf",,T2.2,owner_nonharbor
+693JF72444079,prime,OR-add-kokwel-wharf,assign,Ko'Kwel Wharf dock face and shore power (facility list),,T2.2,assign_site
+693JF72344003,prime,WA-add-olympia,assign,"Port of Olympia cargo berth (facility list, non-core)",,T2.2,assign_site
+693JF72140018,prime,WA-add-tacoma,unassign,"SITE RULE: Terminal 5 is in Seattle, not Commencement Bay (and not Fishermen's Terminal)",,T2.2,unassign_outside_site
+693JF72245009,prime,WA-add-tacoma,assign,Port of Tacoma off-dock container support,,T2.2,assign_site
+693JF72344021,prime,WA-add-tacoma,unassign,"SITE RULE: Terminal 5, Seattle",,T2.2,unassign_outside_site
+693JF72444068,prime,WA-add-tacoma,assign,"Husky Terminal, Tacoma",,T2.2,assign_site
+693JF72540031,prime,WA-add-tacoma,assign,"Pierce County Terminal reefers / transfer zone, Port of Tacoma",https://www.nwseaportalliance.com/2024PIDP,T2.2,assign_site
+693JF72140017,prime,WA-bellingham,unassign,SITE RULE: Bellingham Shipping Terminal (facility list none),,T2.2,owner_nonharbor
+693JF72140017,prime,WA-blaine,unassign,SITE RULE: Bellingham Shipping Terminal (facility list none),,T2.2,owner_nonharbor
+693JF72245016,prime,WA-ilwaco,assign,Port of Ilwaco wharf bulkhead,,T2.2,assign_site
+693JF72344020,prime,WA-port-angeles,unassign,SITE RULE: Port Angeles cofferdam dock and cargo yard (marine terminals),,T2.2,owner_nonharbor
+693JF72540034,prime,WA-port-angeles,unassign,SITE RULE: Port Angeles log stackers / bulk conveyor,,T2.2,owner_nonharbor
+693JF72440057,prime,WA-port-townsend,assign,Boat Haven main breakwater,,T2.2,assign_site
+066075017HTDG30|94556|98F9E266-FCCC-11EF-AB59-07ECA35F602B,subaward,CA-add-oakland,unassign,Carquinez Scenic Drive bike/ped trail,,T2.2,unassign_not_harbor_work
+066075017HTDG31|94556|98F9E536-FCCC-11EF-AB59-07ECA35F602B,subaward,CA-add-oakland,unassign,Carquinez trail,,T2.2,unassign_not_harbor_work
+066075017HTDG31|94556|98F9E874-FCCC-11EF-AB59-07ECA35F602B,subaward,CA-add-oakland,unassign,Carquinez trail,,T2.2,unassign_not_harbor_work
+DTMA1G10007,prime,CA-add-oakland,assign,"Green Trade Corridor closeout ($0), Port of Oakland",,T2.2,assign_site
+CA-2017-103,prime,CA-avalon,unassign,Metro Rail-to-Rail connector,,T2.2,unassign_not_harbor_work
+066075017HTDG30|94556|98F9E266-FCCC-11EF-AB59-07ECA35F602B,subaward,CA-berkeley,unassign,Carquinez trail,,T2.2,unassign_not_harbor_work
+066075017HTDG31|94556|98F9E536-FCCC-11EF-AB59-07ECA35F602B,subaward,CA-berkeley,unassign,Carquinez trail,,T2.2,unassign_not_harbor_work
+066075017HTDG31|94556|98F9E874-FCCC-11EF-AB59-07ECA35F602B,subaward,CA-berkeley,unassign,Carquinez trail,,T2.2,unassign_not_harbor_work
+693JF72340016,prime,CA-los-angeles-long-beach,assign,Terminal Island grade separation (harbor complex),,T2.2,assign_site
+CA-2017-103,prime,CA-los-angeles-long-beach,unassign,Metro Rail-to-Rail connector,,T2.2,unassign_not_harbor_work
+CA-2017-103,prime,CA-marina-del-rey,unassign,Metro Rail-to-Rail connector,,T2.2,unassign_not_harbor_work
+DTMA91G1600004,prime,CA-port-hueneme,assign,Hueneme intermodal infrastructure,,T2.2,assign_site
+DTMA91G600001A,prime,CA-port-hueneme,assign,"Deobligation (-$247,234) of an expired Hueneme MARAD grant",,T2.2,assign_site
+CA-2017-103,prime,CA-redondo-beach,unassign,Metro Rail-to-Rail connector,,T2.2,unassign_not_harbor_work
+693JF72440069,prime,CA-san-diego-bay,assign,Port of San Diego on-terminal rail (complex),,T2.2,assign_site
+DTMA91G1600003,prime,CA-san-diego-bay,assign,Tenth Avenue Marine Terminal (San Diego Bay complex),,T2.2,assign_site
+693JF71910014,prime,OR-charleston,unassign,SITE RULE: Coos Bay Rail Line bridges,,T2.2,owner_nonharbor
+DTMA91G140004,prime,OR-garibaldi,assign,"Commercial Avenue wharf, Port of Garibaldi",,T2.2,assign_site
+693JF72340024,prime,WA-add-lummi,unassign,SITE RULE: Whatcom County Lummi Island ferry; Gooseberry Point ferry dock is not a Lummi facility (facility notes),,T2.2,unassign_outside_site
+693JF72340028,prime,WA-add-port-gamble,unassign,SITE RULE: Port of Bremerton public breakwater (Port Orchard / Bremerton marina); not Point Julia,,T2.2,unassign_outside_site
+693JF72340028,prime,WA-add-suquamish,unassign,SITE RULE: Port of Bremerton breakwater; not Suquamish dock,,T2.2,unassign_outside_site
+693JF72040018,prime,WA-add-tacoma,unassign,WSF ferry MV Wenatchee conversion specs (AMHP),,T2.2,unassign_not_harbor_work
+DTMA91G1500002|DTMA91H150002|6AE6D032-FCD1-11EF-AB59-07ECA35F602B,subaward,WA-add-tacoma,unassign,SITE RULE: T46 subaward (pass-through of Port of Seattle T46 prime); T46 is in Seattle,,T2.2,unassign_outside_site
+693JJ32640818,prime,WA-add-tulalip,unassign,"TRAP Tulalip -> Blaine: RAISE FY2026 award is road safety (I-5 / 88th St NE, Fourth St); not Blaine Harbor, not Tulalip Marina",https://lynnwoodtimes.com/?p=37918 ; https://www.heraldnet.com/news/tulalip-i-5-project-gets-5m-federal-boost/,T2.2,unassign_not_harbor_work
+693JF72340024,prime,WA-bellingham,unassign,SITE RULE: Lummi Island ferry; not Squalicum,,T2.2,unassign_outside_site
+693JF72340024,prime,WA-blaine,unassign,SITE RULE: Lummi Island ferry; not Blaine,,T2.2,unassign_outside_site
+693JF72140023,prime,WA-everett,unassign,"SITE RULE: Port of Everett new cargo terminal (seaport, facility list none)",,T2.2,owner_nonharbor
+DTMA91G1600009,prime,WA-everett,unassign,SITE RULE: Port of Everett South Terminal (seaport),,T2.2,owner_nonharbor
+693JF72440065,prime,WA-neah-bay,assign,Port of Neah Bay multi-use barge loading facility planning,https://kilmer.house.gov/imo/media/doc/letter_of_support_-_makah_tribe_2024_raise_grant.pdf,T2.2,assign_site
+DTMA91G1500006,prime,WA-neah-bay,assign,"Oil spill response access dock phase II, extension of the Makah commercial fishing dock, Neah Bay",https://global-uploads.webflow.com/5e546309b0467d622dd7f1be/6283f23c4742a27f50735ed4_Final%202022%20PIDP%20Grant%20Application%20Narrative%20.pdf,T2.2,assign_site
+DTMA91G1500002,prime,WA-seattle,unassign,SITE RULE: Terminal 46 (facility list none),,T2.2,owner_nonharbor
+DTMA91G500002,prime,WA-seattle,unassign,SITE RULE: Terminal 46,,T2.2,owner_nonharbor
